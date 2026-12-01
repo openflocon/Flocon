@@ -76,6 +76,7 @@ import flocondesktop.composeapp.generated.resources.proxy_ios_cert_2b
 import flocondesktop.composeapp.generated.resources.proxy_ios_cert_3
 import flocondesktop.composeapp.generated.resources.proxy_ios_cert_3a
 import flocondesktop.composeapp.generated.resources.proxy_ios_cert_3b
+import flocondesktop.composeapp.generated.resources.proxy_ios_cert_hint
 import flocondesktop.composeapp.generated.resources.proxy_ios_step_app
 import flocondesktop.composeapp.generated.resources.proxy_ios_wifi_1
 import flocondesktop.composeapp.generated.resources.proxy_ios_wifi_2
@@ -661,7 +662,7 @@ private fun StepContent(
                             subSteps = subSteps.map { stringResource(it) }.toImmutableList(),
                         )
                     }
-                    if (android) StepText(text = stringResource(Res.string.proxy_android_cert_hint))
+                    StepText(text = stringResource(if (android) Res.string.proxy_android_cert_hint else Res.string.proxy_ios_cert_hint))
                     UrlBlock(url = address.caUrl)
                 }
             }

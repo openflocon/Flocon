@@ -125,7 +125,7 @@ Done and checked:
 Follow the repo rules: layering in `.claude/rules/desktop-app.md`, UI in `.claude/rules/compose.md`, docs sync in `.claude/rules/docs-protocol-sync.md`.
 
 - [ ] **Test the download path for real**: needs a published release (or pre-release) with the assets, then a computer without Node. Draft assets are not reachable at `releases/download/…`. In dev the version is `2.0.0`, which has no assets: without Node the dialog shows the download error.
-- [ ] **Test on an iPhone** (profile install, Certificate Trust Settings, calls captured).
+- [x] **Test on an iPhone** (profile install, Certificate Trust Settings, calls captured). Tested 2026-12-01: HTTP and HTTPS captured under `Proxy <ip>`. Pitfall seen: with the profile installed but not trusted in Certificate Trust Settings, every HTTPS call fails (`tls-error` `reset`) and only plain `http://` shows up; the dialog now warns about step 3.
 - [x] `adb reverse` of the proxy and CA ports for each plugged Android phone (`ProxyDeviceLinker`).
 - [ ] **USB mode in the dialog**: tell the user to use `127.0.0.1:<proxy port>` when an Android phone is plugged in. Could also `adb push` the CA to Downloads and open the Security settings (`am start -a android.settings.SECURITY_SETTINGS`), leaving only "Install a certificate › CA certificate".
 - [ ] **Show the hosts that refuse the CA** (`tls-error` events) in the dialog: "these apps pin their certificates or don't trust user CAs".
