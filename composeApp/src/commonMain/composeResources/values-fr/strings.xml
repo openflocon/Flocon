@@ -89,7 +89,7 @@
     <string name="timeline_filters_host_count">%1$d hôtes</string>
     <string name="timeline_filters_hosts_matching">%1$d hôtes correspondent</string>
     <string name="timeline_filters_status_placeholder">Code ou plage : 404, 500-503</string>
-    <string name="timeline_filters_host_placeholder">Mot dans l\'hôte, Entrée</string>
+    <string name="timeline_filters_host_placeholder">Mot dans l'hôte, Entrée</string>
     <string name="timeline_filters_pending">%1$d requêtes en cours, sans durée</string>
     <string name="timeline_facet_network_method">Méthode</string>
     <string name="timeline_facet_network_status">Statut</string>
@@ -457,7 +457,7 @@
     <string name="topbar_connect">Connecter un appareil</string>
     <string name="connect_title">Connecter</string>
     <string name="connect_scan">Scanner pour connecter</string>
-    <string name="connect_copy">Copier l\'adresse</string>
+    <string name="connect_copy">Copier l'adresse</string>
     <string name="connect_pick_network">Choisissez le réseau sur lequel est votre téléphone.</string>
     <string name="connect_hint">Même Wi-Fi que cet ordinateur, puis scannez, ou appelez Flocon.connect("%1$s")</string>
     <string name="connect_empty">Aucune adresse du réseau local trouvée. Vérifiez que cet ordinateur est connecté à un réseau.</string>
@@ -494,7 +494,7 @@
     <string name="preference_tab_raw">Brut</string>
     <string name="preference_type_json">JSON</string>
     <string name="preference_type_text">Texte</string>
-    <string name="preference_send_to_app">Envoyer à l\'app ⌘↵</string>
+    <string name="preference_send_to_app">Envoyer à l'app ⌘↵</string>
     <string name="preference_status_modified">● Modifié</string>
     <string name="preference_status_modified_valid">● Modifié · JSON valide</string>
     <string name="preference_status_invalid">● JSON invalide</string>
@@ -521,8 +521,8 @@
     <string name="files_delete_selection">Supprimer la sélection</string>
     <string name="files_exit_selection">Quitter la sélection</string>
     <string name="files_folder_sizes">Taille des dossiers</string>
-    <string name="files_folder_sizes_tooltip">Calculer la taille des dossiers (peut être coûteux sur l\'appareil)</string>
-    <string name="files_more_actions">Plus d\'actions</string>
+    <string name="files_folder_sizes_tooltip">Calculer la taille des dossiers (peut être coûteux sur l'appareil)</string>
+    <string name="files_more_actions">Plus d'actions</string>
     <string name="files_refresh">Rafraîchir</string>
     <string name="files_select_multiple">Sélectionner plusieurs fichiers</string>
     <string name="files_selected_count">%1$d sélectionné(s)</string>
