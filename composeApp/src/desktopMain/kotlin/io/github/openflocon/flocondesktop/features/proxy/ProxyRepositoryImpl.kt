@@ -31,4 +31,8 @@ internal class ProxyRepositoryImpl(
     override suspend fun stop() {
         proxyManager.stop()
     }
+
+    override suspend fun retry() {
+        proxyManager.retry()
+    }
 }

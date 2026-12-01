@@ -25,4 +25,22 @@ class ProxyRuntimeTest {
         assertEquals("flocon-proxy-linux-arm64", ProxyRuntime.binaryAssetName("linux-arm64"))
         assertEquals("flocon-proxy-windows-x64.exe", ProxyRuntime.binaryAssetName("windows-x64"))
     }
+
+    @Test
+    fun `downloads from the release of the version, then from the latest one`() {
+        assertEquals(
+            listOf(
+                "https://github.com/openflocon/Flocon/releases/download/1.2.3",
+                "https://github.com/openflocon/Flocon/releases/latest/download",
+            ),
+            ProxyRuntime.releaseDownloadUrls("1.2.3"),
+        )
+    }
+
+    @Test
+    fun `gives the command that installs node on each platform`() {
+        assertEquals("brew install node", installNodeCommand("macos-arm64"))
+        assertEquals("winget install OpenJS.NodeJS.LTS", installNodeCommand("windows-x64"))
+        assert("nvm install --lts" in installNodeCommand("linux-x64"))
+    }
 }

@@ -35,6 +35,9 @@ sealed interface ProxyStatusUiModel {
     data class Downloading(val percent: Int?) : ProxyStatusUiModel
     data class Failed(val message: String) : ProxyStatusUiModel
 
+    /** No Node.js and the standalone proxy could not be downloaded ([reason]): [installNodeCommand] fixes it. */
+    data class NodeMissing(val installNodeCommand: String, val reason: String) : ProxyStatusUiModel
+
     /** One address per network of the computer: the phone uses the one of its Wi-Fi. */
     data class Running(val addresses: ImmutableList<ProxyAddressUiModel>) : ProxyStatusUiModel
 }
@@ -54,7 +57,7 @@ fun previewProxyUiState(status: ProxyStatusUiModel = previewRunningProxyStatus()
     status = status,
     mood = when (status) {
         is ProxyStatusUiModel.Running -> ProxyMoodUiModel.Watching
-        is ProxyStatusUiModel.Failed -> ProxyMoodUiModel.Glitched
+        is ProxyStatusUiModel.Failed, is ProxyStatusUiModel.NodeMissing -> ProxyMoodUiModel.Glitched
         else -> ProxyMoodUiModel.Asleep
     },
     mascotEnabled = true,
@@ -65,4 +68,9 @@ fun previewRunningProxyStatus() = ProxyStatusUiModel.Running(
         ProxyAddressUiModel(ip = "192.168.1.20", interfaceName = "en0", proxyPort = "8080", caUrl = "http://192.168.1.20:8081/"),
         ProxyAddressUiModel(ip = "10.0.0.12", interfaceName = "utun4", proxyPort = "8080", caUrl = "http://10.0.0.12:8081/"),
     ),
+)
+
+fun previewNodeMissingProxyStatus() = ProxyStatusUiModel.NodeMissing(
+    installNodeCommand = "brew install node",
+    reason = "No standalone proxy for this platform in the Flocon releases (HTTP 404)",
 )

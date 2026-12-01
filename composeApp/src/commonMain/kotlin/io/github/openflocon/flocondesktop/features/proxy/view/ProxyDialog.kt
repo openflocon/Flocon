@@ -82,6 +82,8 @@ import flocondesktop.composeapp.generated.resources.proxy_ios_wifi_2
 import flocondesktop.composeapp.generated.resources.proxy_network_hint
 import flocondesktop.composeapp.generated.resources.proxy_next
 import flocondesktop.composeapp.generated.resources.proxy_no_address
+import flocondesktop.composeapp.generated.resources.proxy_node_missing_hint
+import flocondesktop.composeapp.generated.resources.proxy_node_missing_title
 import flocondesktop.composeapp.generated.resources.proxy_off_title
 import flocondesktop.composeapp.generated.resources.proxy_once_hint
 import flocondesktop.composeapp.generated.resources.proxy_persist_hint
@@ -94,6 +96,7 @@ import flocondesktop.composeapp.generated.resources.proxy_phone_port_android
 import flocondesktop.composeapp.generated.resources.proxy_platform_android
 import flocondesktop.composeapp.generated.resources.proxy_platform_ios
 import flocondesktop.composeapp.generated.resources.proxy_port
+import flocondesktop.composeapp.generated.resources.proxy_retry
 import flocondesktop.composeapp.generated.resources.proxy_running
 import flocondesktop.composeapp.generated.resources.proxy_server
 import flocondesktop.composeapp.generated.resources.proxy_starting
@@ -111,6 +114,7 @@ import io.github.openflocon.flocondesktop.features.proxy.model.ProxyAddressUiMod
 import io.github.openflocon.flocondesktop.features.proxy.model.ProxyMoodUiModel
 import io.github.openflocon.flocondesktop.features.proxy.model.ProxyStatusUiModel
 import io.github.openflocon.flocondesktop.features.proxy.model.ProxyUiState
+import io.github.openflocon.flocondesktop.features.proxy.model.previewNodeMissingProxyStatus
 import io.github.openflocon.flocondesktop.features.proxy.model.previewProxyUiState
 import io.github.openflocon.library.designsystem.FloconTheme
 import io.github.openflocon.library.designsystem.components.FloconButton
@@ -169,6 +173,7 @@ fun ProxyDialog(
     ProxyDialog(
         uiState = uiState,
         onEnabledChange = viewModel::onEnabledChange,
+        onRetry = viewModel::onRetry,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
     )
@@ -182,6 +187,7 @@ private enum class PhonePlatform { Android, Ios }
 private fun ProxyDialog(
     uiState: ProxyUiState,
     onEnabledChange: (Boolean) -> Unit,
+    onRetry: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -248,6 +254,12 @@ private fun ProxyDialog(
                         is ProxyStatusUiModel.Failed -> Message(
                             text = stringResource(Res.string.proxy_failed, status.message),
                             color = FloconTheme.colors.statusError,
+                        )
+
+                        is ProxyStatusUiModel.NodeMissing -> NodeMissingPanel(
+                            installNodeCommand = status.installNodeCommand,
+                            reason = status.reason,
+                            onRetry = onRetry,
                         )
 
                         is ProxyStatusUiModel.Running -> if (status.addresses.isEmpty()) {
@@ -557,6 +569,56 @@ private fun DownloadingPanel(
             text = stringResource(Res.string.proxy_downloading_hint),
             style = FloconTheme.typography.bodySmall,
             color = FloconTheme.colors.inkMuted,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** No Node.js and no standalone proxy: the command to install Node.js, then a button to start again. */
+@Composable
+private fun NodeMissingPanel(
+    installNodeCommand: String,
+    reason: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.widthIn(max = IntroMaxWidth),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(FloconTheme.spacing.medium),
+    ) {
+        Text(
+            text = stringResource(Res.string.proxy_node_missing_title),
+            style = FloconTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = FloconTheme.colors.ink,
+        )
+        Text(
+            text = stringResource(Res.string.proxy_node_missing_hint),
+            style = FloconTheme.typography.bodyMedium,
+            color = FloconTheme.colors.inkMuted,
+            textAlign = TextAlign.Center,
+        )
+        UrlBlock(url = installNodeCommand, maxLines = 3)
+        FloconButton(
+            onClick = onRetry,
+            containerColor = FloconTheme.colors.accent,
+            modifier = Modifier
+                .height(ActivateButtonHeight)
+                .pointerHoverIcon(PointerIcon.Hand),
+        ) {
+            Text(
+                text = stringResource(Res.string.proxy_retry),
+                style = FloconTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = FloconTheme.colors.accentInk,
+                modifier = Modifier.padding(horizontal = FloconTheme.spacing.large),
+            )
+        }
+        Text(
+            text = reason,
+            style = FloconTheme.typography.bodySmall,
+            color = FloconTheme.colors.statusError,
             textAlign = TextAlign.Center,
         )
     }
@@ -902,6 +964,7 @@ private fun PhoneField(
 private fun UrlBlock(
     url: String,
     modifier: Modifier = Modifier,
+    maxLines: Int = 1,
 ) {
     Row(
         modifier = modifier
@@ -916,7 +979,7 @@ private fun UrlBlock(
             style = FloconTheme.typography.titleSmall.copy(fontFamily = FontFamily.Monospace),
             fontWeight = FontWeight.Bold,
             color = FloconTheme.colors.ink,
-            maxLines = 1,
+            maxLines = maxLines,
             modifier = Modifier.weight(1f),
         )
         CopyButton(value = url)
@@ -1147,6 +1210,7 @@ private fun ProxyDialogRunningPreview() {
         ProxyDialog(
             uiState = previewProxyUiState(),
             onEnabledChange = {},
+            onRetry = {},
             onDismissRequest = {},
         )
     }
@@ -1159,6 +1223,7 @@ private fun ProxyDialogOffPreview() {
         ProxyDialog(
             uiState = previewProxyUiState(status = ProxyStatusUiModel.Off),
             onEnabledChange = {},
+            onRetry = {},
             onDismissRequest = {},
         )
     }
@@ -1171,6 +1236,20 @@ private fun ProxyDialogDownloadingPreview() {
         ProxyDialog(
             uiState = previewProxyUiState(status = ProxyStatusUiModel.Downloading(percent = 42)),
             onEnabledChange = {},
+            onRetry = {},
+            onDismissRequest = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ProxyDialogNodeMissingPreview() {
+    FloconTheme {
+        ProxyDialog(
+            uiState = previewProxyUiState(status = previewNodeMissingProxyStatus()),
+            onEnabledChange = {},
+            onRetry = {},
             onDismissRequest = {},
         )
     }

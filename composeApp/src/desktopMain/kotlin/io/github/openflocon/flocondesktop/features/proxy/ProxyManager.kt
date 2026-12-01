@@ -45,6 +45,9 @@ class ProxyManager(
     // start / stop never overlap, so that only one process runs at a time
     private val mutex = Mutex()
 
+    /** The arguments of the last [start], for [retry]. Null once stopped. */
+    private var lastStart: (suspend () -> Unit)? = null
+
     init {
         Runtime.getRuntime().addShutdownHook(Thread { killProcess() })
     }
@@ -56,10 +59,22 @@ class ProxyManager(
         preferredPort: Int = DEFAULT_PROXY_PORT,
     ) = mutex.withLock {
         stopLocked()
-        job = scope.launch(Dispatchers.IO) { runWithRestart(floconWebsocketUrl, locale, preferredPort) }
+        val run: suspend () -> Unit = { runWithRestart(floconWebsocketUrl, locale, preferredPort) }
+        lastStart = run
+        job = scope.launch(Dispatchers.IO) { run() }
     }
 
-    suspend fun stop() = mutex.withLock { stopLocked() }
+    suspend fun stop() = mutex.withLock {
+        lastStart = null
+        stopLocked()
+    }
+
+    /** Starts the proxy again with the arguments of the last [start] (e.g. once Node.js is installed). */
+    suspend fun retry() = mutex.withLock {
+        val run = lastStart ?: return@withLock
+        stopLocked()
+        job = scope.launch(Dispatchers.IO) { run() }
+    }
 
     private suspend fun stopLocked() {
         job?.let {
@@ -184,7 +199,10 @@ class ProxyManager(
             listOf(binary.absolutePath)
         } catch (t: Throwable) {
             Logger.e(t) { "Cannot download flocon-proxy" }
-            _state.value = ProxyStateDomainModel.Failed("Cannot download the proxy: ${t.message}")
+            _state.value = ProxyStateDomainModel.NodeMissing(
+                installNodeCommand = installNodeCommand(),
+                reason = t.message ?: t.toString(),
+            )
             null
         }
     }
@@ -211,4 +229,11 @@ internal fun currentPlatformFolder(
         "win" in os -> "windows-x64"
         else -> if (arm) "linux-arm64" else "linux-x64"
     }
+}
+
+/** The command that installs Node.js (LTS) on this computer; nvm on Linux, where the distribution packages are often too old. */
+internal fun installNodeCommand(platform: String = currentPlatformFolder()): String = when {
+    platform.startsWith("macos") -> "brew install node"
+    platform.startsWith("windows") -> "winget install OpenJS.NodeJS.LTS"
+    else -> "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && . ~/.nvm/nvm.sh && nvm install --lts"
 }

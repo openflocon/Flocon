@@ -16,4 +16,10 @@ sealed interface ProxyStateDomainModel {
 
     /** No Node.js on the computer: the standalone proxy is being downloaded. [progress] is 0..1, null while unknown. */
     data class Downloading(val progress: Float?) : ProxyStateDomainModel
+
+    /**
+     * No Node.js on the computer and the standalone proxy could not be downloaded ([reason]).
+     * [installNodeCommand] installs Node.js on this computer; then the proxy can be started again (see `RetryProxyUseCase`).
+     */
+    data class NodeMissing(val installNodeCommand: String, val reason: String) : ProxyStateDomainModel
 }
