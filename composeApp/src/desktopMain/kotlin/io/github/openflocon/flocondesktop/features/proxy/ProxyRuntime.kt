@@ -101,6 +101,41 @@ internal object ProxyRuntime {
         return binary
     }
 
+    /**
+     * A PEM file with the CAs the proxy must trust to reach the real servers, besides its built-in ones:
+     * the ones of `NODE_EXTRA_CA_CERTS` when the user set it, and the ones of the macOS keychain (where the root
+     * of a company proxy that inspects TLS is installed). Null when there is nothing to add.
+     */
+    fun extraCaBundle(dir: File): File? {
+        val pems = listOfNotNull(
+            System.getenv("NODE_EXTRA_CA_CERTS")?.takeIf { it.isNotBlank() }?.let { runCatching { File(it).readText() }.getOrNull() },
+            if (currentPlatformFolder().startsWith("macos")) keychainCertificates() else null,
+        ).filter { it.isNotBlank() }
+        if (pems.isEmpty()) return null
+        return try {
+            dir.mkdirs()
+            File(dir, "extra-ca.pem").apply { writeText(pems.joinToString("\n")) }
+        } catch (e: Exception) {
+            Logger.w(e) { "Cannot write the extra CA bundle" }
+            null
+        }
+    }
+
+    /** Every certificate of the keychains of the user, in PEM. Null when `security` fails. */
+    private fun keychainCertificates(): String? = try {
+        val process = ProcessBuilder("security", "find-certificate", "-a", "-p").redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readText()
+        if (process.waitFor(15, TimeUnit.SECONDS) && process.exitValue() == 0) {
+            output
+        } else {
+            process.destroyForcibly()
+            null
+        }
+    } catch (e: Exception) {
+        Logger.d { "Cannot read the keychain certificates: ${e.message}" }
+        null
+    }
+
     /** Where the binaries are, in order: the release of [appVersion], then the latest release. */
     fun releaseDownloadUrls(appVersion: String): List<String> = listOf("$RELEASES_URL/download/$appVersion", "$RELEASES_URL/latest/download")
 
