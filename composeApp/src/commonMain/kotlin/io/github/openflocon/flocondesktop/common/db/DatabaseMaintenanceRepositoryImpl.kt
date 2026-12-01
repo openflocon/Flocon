@@ -42,7 +42,13 @@ internal class DatabaseMaintenanceRepositoryImpl(
         // deleted rows keep their space in the file until the database is compacted
         database.useWriterConnection { transactor ->
             transactor.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() }
-            transactor.usePrepared("VACUUM") { it.step() }
+            // VACUUM rewrites the whole file (and as much again in the WAL) while the screens keep reading it:
+            // only worth it when the purge freed a real part of the file
+            val pageCount = transactor.usePrepared("PRAGMA page_count") { it.step(); it.getLong(0) }
+            val freePages = transactor.usePrepared("PRAGMA freelist_count") { it.step(); it.getLong(0) }
+            if (freePages > 0 && freePages * VACUUM_MIN_FREE_RATIO_DIVISOR >= pageCount) {
+                transactor.usePrepared("VACUUM") { it.step() }
+            }
         }
     }
 
@@ -51,5 +57,10 @@ internal class DatabaseMaintenanceRepositoryImpl(
 
     override suspend fun setAutoPurgeInterval(interval: AutoPurgeInterval) {
         settingsDataSource.setAutoPurgeDays(interval.days)
+    }
+
+    private companion object {
+        // compacts when at least 1/10 of the file is free
+        const val VACUUM_MIN_FREE_RATIO_DIVISOR = 10L
     }
 }
