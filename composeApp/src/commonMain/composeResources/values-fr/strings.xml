@@ -89,7 +89,7 @@
     <string name="timeline_filters_host_count">%1$d hôtes</string>
     <string name="timeline_filters_hosts_matching">%1$d hôtes correspondent</string>
     <string name="timeline_filters_status_placeholder">Code ou plage : 404, 500-503</string>
-    <string name="timeline_filters_host_placeholder">Mot dans l\'hôte, Entrée</string>
+    <string name="timeline_filters_host_placeholder">Mot dans l'hôte, Entrée</string>
     <string name="timeline_filters_pending">%1$d requêtes en cours, sans durée</string>
     <string name="timeline_facet_network_method">Méthode</string>
     <string name="timeline_facet_network_status">Statut</string>
@@ -457,7 +457,7 @@
     <string name="topbar_connect">Connecter un appareil</string>
     <string name="connect_title">Connecter</string>
     <string name="connect_scan">Scanner pour connecter</string>
-    <string name="connect_copy">Copier l\'adresse</string>
+    <string name="connect_copy">Copier l'adresse</string>
     <string name="connect_pick_network">Choisissez le réseau sur lequel est votre téléphone.</string>
     <string name="connect_hint">Même Wi-Fi que cet ordinateur, puis scannez, ou appelez Flocon.connect("%1$s")</string>
     <string name="connect_empty">Aucune adresse du réseau local trouvée. Vérifiez que cet ordinateur est connecté à un réseau.</string>
@@ -494,7 +494,7 @@
     <string name="preference_tab_raw">Brut</string>
     <string name="preference_type_json">JSON</string>
     <string name="preference_type_text">Texte</string>
-    <string name="preference_send_to_app">Envoyer à l\'app ⌘↵</string>
+    <string name="preference_send_to_app">Envoyer à l'app ⌘↵</string>
     <string name="preference_status_modified">● Modifié</string>
     <string name="preference_status_modified_valid">● Modifié · JSON valide</string>
     <string name="preference_status_invalid">● JSON invalide</string>
@@ -521,8 +521,8 @@
     <string name="files_delete_selection">Supprimer la sélection</string>
     <string name="files_exit_selection">Quitter la sélection</string>
     <string name="files_folder_sizes">Taille des dossiers</string>
-    <string name="files_folder_sizes_tooltip">Calculer la taille des dossiers (peut être coûteux sur l\'appareil)</string>
-    <string name="files_more_actions">Plus d\'actions</string>
+    <string name="files_folder_sizes_tooltip">Calculer la taille des dossiers (peut être coûteux sur l'appareil)</string>
+    <string name="files_more_actions">Plus d'actions</string>
     <string name="files_refresh">Rafraîchir</string>
     <string name="files_select_multiple">Sélectionner plusieurs fichiers</string>
     <string name="files_selected_count">%1$d sélectionné(s)</string>
@@ -609,7 +609,6 @@
     <string name="proxy_wifi_heading">Configure le proxy Wi-Fi</string>
     <string name="proxy_certificate_heading">Installe le certificat Flocon</string>
     <string name="proxy_app_heading">Fais-lui confiance dans ton app</string>
-    <string name="proxy_ios_step_app">Rien de plus à faire : une fois activé dans Réglages des certificats, les apps l'acceptent, sauf celles qui épinglent leurs certificats.</string>
     <string name="proxy_off_title">Le proxy est coupé</string>
     <string name="proxy_persist_hint">Une fois activé, il le reste au prochain lancement.</string>
     <string name="proxy_back">Précédent</string>
@@ -640,9 +639,16 @@
     <string name="proxy_ios_cert_2">Installe le profil :</string>
     <string name="proxy_ios_cert_2a">Réglages › Général › VPN et gestion de l'appareil</string>
     <string name="proxy_ios_cert_2b">Flocon Proxy › Installer</string>
-    <string name="proxy_ios_cert_3">Fais-lui confiance :</string>
-    <string name="proxy_ios_cert_3a">Réglages › Général › Informations › Réglages des certificats</string>
-    <string name="proxy_ios_cert_3b">Active « Flocon Proxy CA »</string>
+    <string name="proxy_step_trust_label">Confiance</string>
+    <string name="proxy_trust_heading">Fais confiance au certificat Flocon</string>
+    <string name="proxy_ios_trust_1">Ouvre les réglages de confiance :</string>
+    <string name="proxy_ios_trust_1a">Réglages › Général › Informations</string>
+    <string name="proxy_ios_trust_1b">Réglages des certificats</string>
+    <string name="proxy_ios_trust_2">Active « Flocon Proxy CA », puis touche Continuer.</string>
+    <string name="proxy_ios_trust_hint">Sans cette étape, le profil est installé mais le téléphone refuse le proxy : les appels HTTPS échouent. Les apps qui épinglent leurs certificats le refusent toujours.</string>
+    <string name="proxy_phone_trust_title">Réglages des certificats</string>
+    <string name="proxy_phone_trust_section">Activer la confiance totale pour les certificats racine</string>
+    <string name="proxy_phone_trust_cert">Flocon Proxy CA</string>
     <string name="proxy_downloading">Téléchargement du proxy… %1$s</string>
     <string name="proxy_downloading_hint">Node.js n'est pas installé sur cet ordinateur : Flocon télécharge un proxy autonome (~100 Mo), une seule fois. Avec Node.js 18+, rien à télécharger.</string>
     <string name="proxy_node_missing_title">Node.js est nécessaire</string>
