@@ -44,8 +44,14 @@ internal class DatabaseMaintenanceRepositoryImpl(
             transactor.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() }
             // VACUUM rewrites the whole file (and as much again in the WAL) while the screens keep reading it:
             // only worth it when the purge freed a real part of the file
-            val pageCount = transactor.usePrepared("PRAGMA page_count") { it.step(); it.getLong(0) }
-            val freePages = transactor.usePrepared("PRAGMA freelist_count") { it.step(); it.getLong(0) }
+            val pageCount = transactor.usePrepared("PRAGMA page_count") {
+                it.step()
+                it.getLong(0)
+            }
+            val freePages = transactor.usePrepared("PRAGMA freelist_count") {
+                it.step()
+                it.getLong(0)
+            }
             if (freePages > 0 && freePages * VACUUM_MIN_FREE_RATIO_DIVISOR >= pageCount) {
                 transactor.usePrepared("VACUUM") { it.step() }
             }
