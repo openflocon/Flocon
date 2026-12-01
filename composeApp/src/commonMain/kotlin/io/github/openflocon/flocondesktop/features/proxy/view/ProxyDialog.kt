@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,11 +74,11 @@ import flocondesktop.composeapp.generated.resources.proxy_ios_cert_1
 import flocondesktop.composeapp.generated.resources.proxy_ios_cert_2
 import flocondesktop.composeapp.generated.resources.proxy_ios_cert_2a
 import flocondesktop.composeapp.generated.resources.proxy_ios_cert_2b
-import flocondesktop.composeapp.generated.resources.proxy_ios_cert_3
-import flocondesktop.composeapp.generated.resources.proxy_ios_cert_3a
-import flocondesktop.composeapp.generated.resources.proxy_ios_cert_3b
-import flocondesktop.composeapp.generated.resources.proxy_ios_cert_hint
-import flocondesktop.composeapp.generated.resources.proxy_ios_step_app
+import flocondesktop.composeapp.generated.resources.proxy_ios_trust_1
+import flocondesktop.composeapp.generated.resources.proxy_ios_trust_1a
+import flocondesktop.composeapp.generated.resources.proxy_ios_trust_1b
+import flocondesktop.composeapp.generated.resources.proxy_ios_trust_2
+import flocondesktop.composeapp.generated.resources.proxy_ios_trust_hint
 import flocondesktop.composeapp.generated.resources.proxy_ios_wifi_1
 import flocondesktop.composeapp.generated.resources.proxy_ios_wifi_2
 import flocondesktop.composeapp.generated.resources.proxy_network_hint
@@ -92,6 +93,9 @@ import flocondesktop.composeapp.generated.resources.proxy_phone_host_android
 import flocondesktop.composeapp.generated.resources.proxy_phone_off_android
 import flocondesktop.composeapp.generated.resources.proxy_phone_off_ios
 import flocondesktop.composeapp.generated.resources.proxy_phone_port_android
+import flocondesktop.composeapp.generated.resources.proxy_phone_trust_cert
+import flocondesktop.composeapp.generated.resources.proxy_phone_trust_section
+import flocondesktop.composeapp.generated.resources.proxy_phone_trust_title
 import flocondesktop.composeapp.generated.resources.proxy_platform_android
 import flocondesktop.composeapp.generated.resources.proxy_platform_ios
 import flocondesktop.composeapp.generated.resources.proxy_port
@@ -100,8 +104,10 @@ import flocondesktop.composeapp.generated.resources.proxy_server
 import flocondesktop.composeapp.generated.resources.proxy_starting
 import flocondesktop.composeapp.generated.resources.proxy_step_app_label
 import flocondesktop.composeapp.generated.resources.proxy_step_certificate_label
+import flocondesktop.composeapp.generated.resources.proxy_step_trust_label
 import flocondesktop.composeapp.generated.resources.proxy_step_wifi_label
 import flocondesktop.composeapp.generated.resources.proxy_title
+import flocondesktop.composeapp.generated.resources.proxy_trust_heading
 import flocondesktop.composeapp.generated.resources.proxy_wifi_3
 import flocondesktop.composeapp.generated.resources.proxy_wifi_heading
 import flocondesktop.composeapp.generated.resources.proxy_wifi_manual
@@ -125,6 +131,7 @@ import io.github.openflocon.library.designsystem.components.FloconMascotDialog
 import io.github.openflocon.library.designsystem.components.FloconOutlinedButton
 import io.github.openflocon.library.designsystem.components.FloconPixelPalette
 import io.github.openflocon.library.designsystem.components.FloconSegmentedTextToggle
+import io.github.openflocon.library.designsystem.components.FloconSwitch
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -402,7 +409,7 @@ private fun Stepper(
             }
             StepperItem(
                 number = step.ordinal + 1,
-                label = stringResource(step.label),
+                label = stringResource(step.label(platform)),
                 done = enabled && step.ordinal < current.ordinal,
                 current = enabled && step == current,
                 onClick = { if (enabled) onStepSelected(step) },
@@ -420,12 +427,12 @@ private fun Stepper(
     }
 }
 
-private val SetupStep.label: StringResource
-    get() = when (this) {
-        SetupStep.Wifi -> Res.string.proxy_step_wifi_label
-        SetupStep.Certificate -> Res.string.proxy_step_certificate_label
-        SetupStep.App -> Res.string.proxy_step_app_label
-    }
+/** The last step is about the app on Android, and about trusting the installed certificate on iOS. */
+private fun SetupStep.label(platform: PhonePlatform): StringResource = when (this) {
+    SetupStep.Wifi -> Res.string.proxy_step_wifi_label
+    SetupStep.Certificate -> Res.string.proxy_step_certificate_label
+    SetupStep.App -> if (platform == PhonePlatform.Android) Res.string.proxy_step_app_label else Res.string.proxy_step_trust_label
+}
 
 @Composable
 private fun StepperItem(
@@ -652,7 +659,6 @@ private fun StepContent(
                         listOf(
                             Res.string.proxy_ios_cert_1 to emptyList(),
                             Res.string.proxy_ios_cert_2 to listOf(Res.string.proxy_ios_cert_2a, Res.string.proxy_ios_cert_2b),
-                            Res.string.proxy_ios_cert_3 to listOf(Res.string.proxy_ios_cert_3a, Res.string.proxy_ios_cert_3b),
                         )
                     }
                     steps.forEachIndexed { index, (text, subSteps) ->
@@ -662,14 +668,14 @@ private fun StepContent(
                             subSteps = subSteps.map { stringResource(it) }.toImmutableList(),
                         )
                     }
-                    StepText(text = stringResource(if (android) Res.string.proxy_android_cert_hint else Res.string.proxy_ios_cert_hint))
+                    if (android) StepText(text = stringResource(Res.string.proxy_android_cert_hint))
                     UrlBlock(url = address.caUrl)
                 }
             }
 
-            SetupStep.App -> Column(verticalArrangement = Arrangement.spacedBy(FloconTheme.spacing.medium)) {
-                StepHeading(text = stringResource(Res.string.proxy_app_heading))
-                if (android) {
+            SetupStep.App -> if (android) {
+                Column(verticalArrangement = Arrangement.spacedBy(FloconTheme.spacing.medium)) {
+                    StepHeading(text = stringResource(Res.string.proxy_app_heading))
                     StepText(text = stringResource(Res.string.proxy_android_step_app))
                     Row(
                         modifier = Modifier
@@ -685,8 +691,26 @@ private fun StepContent(
                         )
                         CopyButton(value = USER_CERTIFICATES_SNIPPET)
                     }
-                } else {
-                    StepText(text = stringResource(Res.string.proxy_ios_step_app))
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(FloconTheme.spacing.extraLarge),
+                ) {
+                    PhoneTrustMockup()
+                    Column(verticalArrangement = Arrangement.spacedBy(FloconTheme.spacing.medium)) {
+                        StepHeading(text = stringResource(Res.string.proxy_trust_heading))
+                        NumberedStep(
+                            number = 1,
+                            text = stringResource(Res.string.proxy_ios_trust_1),
+                            subSteps = persistentListOf(
+                                stringResource(Res.string.proxy_ios_trust_1a),
+                                stringResource(Res.string.proxy_ios_trust_1b),
+                            ),
+                        )
+                        NumberedStep(number = 2, text = stringResource(Res.string.proxy_ios_trust_2))
+                        StepText(text = stringResource(Res.string.proxy_ios_trust_hint))
+                    }
                 }
             }
         }
@@ -779,15 +803,11 @@ private fun FooterButton(
     }
 }
 
-/**
- * A phone open on its proxy settings, filled: Manual checked, the server and the port highlighted.
- * The labels follow the platform, so that the user finds the same words on the phone.
- */
+/** A phone screen: the notch on top, the home bar at the bottom, the [content] of the screen in between. */
 @Composable
-private fun PhoneProxyMockup(
-    address: ProxyAddressUiModel,
-    android: Boolean,
+private fun PhoneFrame(
     modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = FloconTheme.colors
     Column(
@@ -804,6 +824,30 @@ private fun PhoneProxyMockup(
                 .size(PhoneNotchWidth, PhoneNotchHeight)
                 .background(colors.line, CircleShape),
         )
+        content()
+        // the rest of the screen is empty, the home bar sits at the bottom
+        Box(Modifier.weight(1f))
+        Box(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .size(PhoneNotchWidth, PhoneNotchHeight)
+                .background(colors.line, CircleShape),
+        )
+    }
+}
+
+/**
+ * A phone open on its proxy settings, filled: Manual checked, the server and the port highlighted.
+ * The labels follow the platform, so that the user finds the same words on the phone.
+ */
+@Composable
+private fun PhoneProxyMockup(
+    address: ProxyAddressUiModel,
+    android: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FloconTheme.colors
+    PhoneFrame(modifier = modifier) {
         Text(
             text = "‹ " + stringResource(Res.string.proxy_wifi_proxy_label),
             style = FloconTheme.typography.titleSmall,
@@ -833,14 +877,42 @@ private fun PhoneProxyMockup(
                 value = address.proxyPort,
             )
         }
-        // the rest of the screen is empty, the home bar sits at the bottom
-        Box(Modifier.weight(1f))
-        Box(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .size(PhoneNotchWidth, PhoneNotchHeight)
-                .background(colors.line, CircleShape),
+    }
+}
+
+/** An iPhone open on Certificate Trust Settings, the switch of the Flocon certificate on and outlined. */
+@Composable
+private fun PhoneTrustMockup(modifier: Modifier = Modifier) {
+    val colors = FloconTheme.colors
+    PhoneFrame(modifier = modifier) {
+        Text(
+            text = "‹ " + stringResource(Res.string.proxy_phone_trust_title),
+            style = FloconTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = colors.ink,
         )
+        Text(
+            text = stringResource(Res.string.proxy_phone_trust_section),
+            style = FloconTheme.typography.labelSmall,
+            color = colors.inkMuted,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.bg100, FloconTheme.shapes.medium)
+                .border(1.dp, colors.accent, FloconTheme.shapes.medium)
+                .padding(horizontal = FloconTheme.spacing.small, vertical = FloconTheme.spacing.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.proxy_phone_trust_cert),
+                style = FloconTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.ink,
+                modifier = Modifier.weight(1f),
+            )
+            FloconSwitch(checked = true)
+        }
     }
 }
 

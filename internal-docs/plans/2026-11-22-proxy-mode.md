@@ -82,11 +82,12 @@ There is no deeplink to the Android "Install a CA certificate" screen from a web
 - **Top bar**: router button → `ProxyDialog`.
 - **`ProxyDialog`**: a step-by-step assistant, same size on or off.
   - Header: title, EXPERIMENTAL, "● Running", close. Behind the title, `ProxyCodeRain` (mirrored katakana, green; red on failure); off, a cursor types "Wake up…" (`ProxyWakeUpText`) instead.
-  - Stepper Wi-Fi / Certificate / Your app (clickable), Android / iOS toggle.
+  - Stepper Wi-Fi / Certificate / Your app (Android) or Trust (iOS), clickable, Android / iOS toggle.
   - Off: "The proxy is off" + a big "Activate the proxy" button; steps and footer dimmed.
   - **Wi-Fi**: a drawn phone on its proxy settings (platform labels, Manual checked, server and port highlighted) + 3 steps + copy chips + a dropdown of the computer's networks with their interface name (link-local 169.254.x.x left out).
-  - **Certificate**: QR code to the page + steps with lettered sub-steps (Android 2 steps, iOS 3) + the page address on a dark block.
-  - **Your app**: Android, the `network_security_config` snippet with copy; iOS, nothing more to do.
+  - **Certificate**: QR code to the page + steps with lettered sub-steps (2 steps on both platforms: get the certificate, install it) + the page address on a dark block.
+  - **Your app** (Android): the `network_security_config` snippet with copy.
+  - **Trust** (iOS, same slot): a drawn iPhone on Certificate Trust Settings (switch of "Flocon Proxy CA" on, outlined) + 2 steps (open the settings, turn it on and tap Continue) + the symptom of skipping it. Added after a real iPhone test: the profile installed but not trusted refuses every HTTPS call, only `http://` shows up.
   - Footer: Disable, Back, Next / Done.
 - **Mascot** (`ProxyMascotPeek`, shares `FloconMascotDialog` with Connect): running, long black coat and dark shades catching the code, with an idle loop (glint on the shades, ear, glance); off, office shirt and tie, asleep and breathing with a rising "z" ("not the chosen one yet"); failed, shades slipped, red glints. Mascot and rain follow the mascot setting. Design canvas: https://claude.ai/artifact/Gg8TFMz45PxrmHMH316X8U.
 - Strings in English and French (other languages fall back to English).
