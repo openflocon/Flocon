@@ -8,9 +8,16 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.cert.CertificateException
+import java.security.cert.X509Certificate
 import java.time.Duration
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 
 /**
  * How Flocon runs the proxy, from the lightest to the heaviest:
@@ -45,6 +52,8 @@ internal object ProxyRuntime {
         val client = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
             .connectTimeout(Duration.ofSeconds(20))
+            // behind a company proxy that inspects TLS, its root CA is in the OS store but not in the JVM's
+            .apply { systemTrustSslContext()?.let(::sslContext) }
             .build()
 
         // the release of this version, else the latest one: a dev build, or a release published without the binaries
@@ -121,30 +130,31 @@ internal object ProxyRuntime {
     private fun nodeCandidates(): List<String> {
         val home = System.getProperty("user.home")
         val windows = currentPlatformFolder().startsWith("windows")
-        val fixed = if (windows) {
-            listOf(
-                "node",
-                System.getenv("ProgramFiles")?.let { "$it\\nodejs\\node.exe" },
-                System.getenv("LOCALAPPDATA")?.let { "$it\\Programs\\nodejs\\node.exe" },
-                System.getenv("NVM_SYMLINK")?.let { "$it\\node.exe" },
-                "$home\\AppData\\Local\\Volta\\bin\\node.exe",
-            )
-        } else {
-            listOf(
-                "node",
-                "/opt/homebrew/bin/node",
-                "/usr/local/bin/node",
-                "/usr/bin/node",
-                "$home/.volta/bin/node",
-                "$home/.local/share/fnm/aliases/default/bin/node",
-            )
-        }
         // nvm: the most recent version installed
         val nvm = File(home, ".nvm/versions/node").listFiles()
             ?.sortedByDescending { nodeMajor(it.name) ?: 0 }
             ?.map { File(it, "bin/node").path }
             .orEmpty()
-        return (fixed.filterNotNull() + nvm).distinct()
+        return (fixedNodeCandidates(home, windows, System.getenv()) + nvm + listOfNotNull(nodeFromLoginShell(windows))).distinct()
+    }
+
+    /** The `node` the login shell of the user resolves: it knows the PATH set up in .zshrc / .zprofile. Null when none. */
+    private fun nodeFromLoginShell(windows: Boolean): String? {
+        if (windows) return null
+        val shell = System.getenv("SHELL")?.takeIf { it.isNotBlank() } ?: return null
+        return try {
+            val process = ProcessBuilder(shell, "-lc", "command -v node").redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().readText()
+            if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                return null
+            }
+            // a login shell can print a banner: the path is the last line
+            output.lines().map { it.trim() }.lastOrNull { it.startsWith("/") }
+        } catch (e: Exception) {
+            Logger.d { "No Node from the login shell: ${e.message}" }
+            null
+        }
     }
 
     private fun isUsableNode(path: String): Boolean = try {
@@ -162,3 +172,74 @@ internal fun nodeMajor(version: String): Int? = version.trim().removePrefix("v")
 
 /** The first word of a `sha256sum` line (or the bare hash), lower case. */
 internal fun parseSha256(text: String): String = text.trim().substringBefore(' ').lowercase()
+
+/** The usual places of Node, besides the PATH. [env] is the environment of the process. */
+internal fun fixedNodeCandidates(home: String, windows: Boolean, env: Map<String, String>): List<String> = if (windows) {
+    listOfNotNull(
+        "node",
+        env["ProgramFiles"]?.let { "$it\\nodejs\\node.exe" },
+        env["LOCALAPPDATA"]?.let { "$it\\Programs\\nodejs\\node.exe" },
+        env["NVM_SYMLINK"]?.let { "$it\\node.exe" },
+        "$home\\AppData\\Local\\Volta\\bin\\node.exe",
+    )
+} else {
+    listOf(
+        "node",
+        "/opt/homebrew/bin/node",
+        "/usr/local/bin/node",
+        "/usr/bin/node",
+        // Homebrew installed in the home folder (no admin rights)
+        "$home/homebrew/bin/node",
+        "$home/.volta/bin/node",
+        "$home/.local/share/fnm/aliases/default/bin/node",
+    )
+}
+
+/**
+ * An SSL context that trusts the JVM's CAs *and* the ones of the OS (macOS keychain, Windows store), or null when
+ * the OS store cannot be read. Company proxies that inspect TLS install their root CA there, not in the JVM.
+ */
+internal fun systemTrustSslContext(platform: String = currentPlatformFolder()): SSLContext? = try {
+    val osStoreType = when {
+        platform.startsWith("macos") -> "KeychainStore"
+        platform.startsWith("windows") -> "Windows-ROOT"
+        else -> return null
+    }
+    val defaultManager = x509TrustManager(null)
+    val osStore = KeyStore.getInstance(osStoreType).apply { load(null, null) }
+    val osManager = x509TrustManager(osStore)
+    SSLContext.getInstance("TLS").apply {
+        init(null, arrayOf<TrustManager>(CompositeTrustManager(listOf(defaultManager, osManager))), null)
+    }
+} catch (e: Exception) {
+    Logger.w(e) { "Cannot read the system certificates, using the ones of the JVM" }
+    null
+}
+
+private fun x509TrustManager(store: KeyStore?): X509TrustManager = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+    .apply { init(store) }
+    .trustManagers
+    .filterIsInstance<X509TrustManager>()
+    .first()
+
+/** Trusts a chain when any of the managers does. */
+internal class CompositeTrustManager(private val managers: List<X509TrustManager>) : X509TrustManager {
+    override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = check { it.checkClientTrusted(chain, authType) }
+
+    override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) = check { it.checkServerTrusted(chain, authType) }
+
+    override fun getAcceptedIssuers(): Array<X509Certificate> = managers.flatMap { it.acceptedIssuers.asList() }.toTypedArray()
+
+    private fun check(block: (X509TrustManager) -> Unit) {
+        var first: CertificateException? = null
+        for (manager in managers) {
+            try {
+                block(manager)
+                return
+            } catch (e: CertificateException) {
+                if (first == null) first = e
+            }
+        }
+        throw first ?: CertificateException("No trust manager")
+    }
+}
