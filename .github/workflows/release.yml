@@ -125,6 +125,8 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No checkout in this job: gh can't infer the repository from a .git folder.
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
           # "* feat: [NETWORK] Faster scroll by @user in url" -> "* **NETWORK**: Faster scroll by @user in url"
