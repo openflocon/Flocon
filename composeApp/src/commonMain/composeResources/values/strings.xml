@@ -799,7 +799,6 @@
     <string name="proxy_wifi_heading">Set the Wi-Fi proxy</string>
     <string name="proxy_certificate_heading">Install the Flocon certificate</string>
     <string name="proxy_app_heading">Make your app trust it</string>
-    <string name="proxy_ios_step_app">Nothing more to do: once turned on in Certificate Trust Settings, apps accept it, except the ones that pin their certificates.</string>
     <string name="proxy_off_title">The proxy is off</string>
     <string name="proxy_persist_hint">Once on, it stays on at the next launch.</string>
     <string name="proxy_back">Back</string>
@@ -830,9 +829,16 @@
     <string name="proxy_ios_cert_2">Install the profile:</string>
     <string name="proxy_ios_cert_2a">Settings › General › VPN &amp; Device Management</string>
     <string name="proxy_ios_cert_2b">Flocon Proxy › Install</string>
-    <string name="proxy_ios_cert_3">Trust it:</string>
-    <string name="proxy_ios_cert_3a">Settings › General › About › Certificate Trust Settings</string>
-    <string name="proxy_ios_cert_3b">Turn on “Flocon Proxy CA”</string>
+    <string name="proxy_step_trust_label">Trust</string>
+    <string name="proxy_trust_heading">Trust the Flocon certificate</string>
+    <string name="proxy_ios_trust_1">Open the trust settings:</string>
+    <string name="proxy_ios_trust_1a">Settings › General › About</string>
+    <string name="proxy_ios_trust_1b">Certificate Trust Settings</string>
+    <string name="proxy_ios_trust_2">Turn on “Flocon Proxy CA”, then tap Continue.</string>
+    <string name="proxy_ios_trust_hint">Without this step the profile is installed but the phone refuses the proxy: HTTPS calls fail. Apps that pin their certificates still refuse it.</string>
+    <string name="proxy_phone_trust_title">Certificate Trust Settings</string>
+    <string name="proxy_phone_trust_section">Enable full trust for root certificates</string>
+    <string name="proxy_phone_trust_cert">Flocon Proxy CA</string>
     <string name="proxy_downloading">Downloading the proxy… %1$s</string>
     <string name="proxy_downloading_hint">Node.js is not installed on this computer: Flocon downloads a standalone proxy (~100 MB), once. With Node.js 18+, nothing to download.</string>
     <string name="general_copy_all_content">Copy all content</string>
