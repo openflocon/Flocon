@@ -18,4 +18,7 @@ interface ProxyRepository {
     suspend fun start(websocketPort: Int, languageTag: String?)
 
     suspend fun stop()
+
+    /** Starts the proxy again with its last configuration (e.g. once Node.js is installed). Nothing when it is stopped. */
+    suspend fun retry()
 }

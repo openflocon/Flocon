@@ -19,7 +19,7 @@ internal fun mapToProxyUiState(
         status = status,
         mood = when (status) {
             is ProxyStatusUiModel.Running -> ProxyMoodUiModel.Watching
-            is ProxyStatusUiModel.Failed -> ProxyMoodUiModel.Glitched
+            is ProxyStatusUiModel.Failed, is ProxyStatusUiModel.NodeMissing -> ProxyMoodUiModel.Glitched
             ProxyStatusUiModel.Off, ProxyStatusUiModel.Starting, is ProxyStatusUiModel.Downloading -> ProxyMoodUiModel.Asleep
         },
         mascotEnabled = mascotEnabled,
@@ -42,6 +42,8 @@ private fun proxyStatus(
         is ProxyStateDomainModel.Downloading -> ProxyStatusUiModel.Downloading(state.progress?.let { (it * 100).toInt() })
 
         is ProxyStateDomainModel.Failed -> ProxyStatusUiModel.Failed(state.message)
+
+        is ProxyStateDomainModel.NodeMissing -> ProxyStatusUiModel.NodeMissing(state.installNodeCommand, state.reason)
 
         is ProxyStateDomainModel.Running -> ProxyStatusUiModel.Running(
             addresses = state.ips

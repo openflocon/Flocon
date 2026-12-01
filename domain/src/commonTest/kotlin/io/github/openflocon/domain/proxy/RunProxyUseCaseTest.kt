@@ -33,6 +33,9 @@ class RunProxyUseCaseTest {
         override suspend fun stop() {
             calls += "stop"
         }
+        override suspend fun retry() {
+            calls += "retry"
+        }
     }
 
     private val proxy = FakeProxyRepository()

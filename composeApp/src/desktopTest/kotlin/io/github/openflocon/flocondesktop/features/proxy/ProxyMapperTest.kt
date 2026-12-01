@@ -53,4 +53,11 @@ class ProxyMapperTest {
         assertEquals(ProxyStatusUiModel.Downloading(null), mapToProxyUiState(true, ProxyStateDomainModel.Downloading(null), mascotEnabled = true).status)
         assertEquals(ProxyStatusUiModel.Failed("boom"), mapToProxyUiState(true, ProxyStateDomainModel.Failed("boom"), mascotEnabled = true).status)
     }
+
+    @Test
+    fun `node missing shows the install command, with a glitched mascot`() {
+        val state = mapToProxyUiState(true, ProxyStateDomainModel.NodeMissing("brew install node", "HTTP 404"), mascotEnabled = true)
+        assertEquals(ProxyStatusUiModel.NodeMissing("brew install node", "HTTP 404"), state.status)
+        assertEquals(ProxyMoodUiModel.Glitched, state.mood)
+    }
 }

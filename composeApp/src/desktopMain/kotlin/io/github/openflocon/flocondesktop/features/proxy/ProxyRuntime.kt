@@ -16,14 +16,15 @@ import java.util.concurrent.TimeUnit
  * How Flocon runs the proxy, from the lightest to the heaviest:
  * 1. With the Node.js of the computer (most developers have it): the JS bundle shipped in the app (~5 MB).
  * 2. Without Node: the standalone binary (~100 MB, Bun inside), downloaded once from the GitHub release
- *    of this version of Flocon, checked against its SHA-256, and kept in the Flocon folder.
+ *    of this version of Flocon (else from the latest release, e.g. for a dev build), checked against its SHA-256,
+ *    and kept in the Flocon folder.
  */
 internal object ProxyRuntime {
 
     /** The JS bundle in the app resources, built by `bun run build:node` in proxy/. */
     private const val BUNDLE_RESOURCE = "/proxy/flocon-proxy.mjs"
     private const val MIN_NODE_MAJOR = 18
-    private const val RELEASES_URL = "https://github.com/openflocon/Flocon/releases/download"
+    private const val RELEASES_URL = "https://github.com/openflocon/Flocon/releases"
 
     /** The command to run the proxy with Node, or null when Node or the bundle is missing. */
     fun nodeCommand(versionDir: File): List<String>? {
@@ -41,16 +42,23 @@ internal object ProxyRuntime {
      */
     fun downloadBinary(appVersion: String, versionDir: File, onProgress: (Float?) -> Unit): File {
         val asset = binaryAssetName()
-        val url = "$RELEASES_URL/$appVersion/$asset"
         val client = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
             .connectTimeout(Duration.ofSeconds(20))
             .build()
 
-        val expectedSha = client.send(HttpRequest.newBuilder(URI("$url.sha256")).build(), HttpResponse.BodyHandlers.ofString())
-            .also { check(it.statusCode() == 200) { "No proxy for Flocon $appVersion on this platform (HTTP ${it.statusCode()})" } }
-            .body()
-            .let(::parseSha256)
+        // the release of this version, else the latest one: a dev build, or a release published without the binaries
+        var lastStatus = 0
+        val (url, expectedSha) = releaseDownloadUrls(appVersion).firstNotNullOfOrNull { base ->
+            val url = "$base/$asset"
+            val response = client.send(HttpRequest.newBuilder(URI("$url.sha256")).build(), HttpResponse.BodyHandlers.ofString())
+            lastStatus = response.statusCode()
+            when (lastStatus) {
+                200 -> url to parseSha256(response.body())
+                404 -> null
+                else -> error("Cannot download the proxy (HTTP $lastStatus)")
+            }
+        } ?: error("No standalone proxy for this platform in the Flocon releases (HTTP $lastStatus)")
 
         versionDir.mkdirs()
         val temp = File(versionDir, "$asset.part")
@@ -83,6 +91,9 @@ internal object ProxyRuntime {
         binary.setExecutable(true)
         return binary
     }
+
+    /** Where the binaries are, in order: the release of [appVersion], then the latest release. */
+    fun releaseDownloadUrls(appVersion: String): List<String> = listOf("$RELEASES_URL/download/$appVersion", "$RELEASES_URL/latest/download")
 
     /** `flocon-proxy-macos-arm64`, `flocon-proxy-windows-x64.exe`…: the names of the release assets. */
     fun binaryAssetName(platform: String = currentPlatformFolder()): String = "flocon-proxy-$platform" + if (platform.startsWith("windows")) ".exe" else ""

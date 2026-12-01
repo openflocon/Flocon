@@ -651,6 +651,9 @@
     <string name="proxy_phone_trust_cert">Flocon Proxy CA</string>
     <string name="proxy_downloading">Téléchargement du proxy… %1$s</string>
     <string name="proxy_downloading_hint">Node.js n'est pas installé sur cet ordinateur : Flocon télécharge un proxy autonome (~100 Mo), une seule fois. Avec Node.js 18+, rien à télécharger.</string>
+    <string name="proxy_node_missing_title">Node.js est nécessaire</string>
+    <string name="proxy_node_missing_hint">Le proxy autonome n'a pas pu être téléchargé. Installez Node.js 18+ (ou depuis nodejs.org), puis réessayez.</string>
+    <string name="proxy_retry">Réessayer</string>
     <string name="general_copy_all_content">Copier tout le contenu</string>
     <string name="database_row_update">Mettre à jour</string>
     <string name="database_row_detail">Voir le détail</string>

@@ -6,6 +6,7 @@ import io.github.openflocon.domain.common.DispatcherProvider
 import io.github.openflocon.domain.connect.usecase.GetLocalAddressesUseCase
 import io.github.openflocon.domain.proxy.usecase.ObserveProxyEnabledUseCase
 import io.github.openflocon.domain.proxy.usecase.ObserveProxyStateUseCase
+import io.github.openflocon.domain.proxy.usecase.RetryProxyUseCase
 import io.github.openflocon.domain.proxy.usecase.SetProxyEnabledUseCase
 import io.github.openflocon.domain.settings.usecase.ObserveMascotEnabledUseCase
 import io.github.openflocon.flocondesktop.common.utils.stateInWhileSubscribed
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withContext
 class ProxyViewModel(
     private val dispatcherProvider: DispatcherProvider,
     private val setProxyEnabledUseCase: SetProxyEnabledUseCase,
+    private val retryProxyUseCase: RetryProxyUseCase,
     observeProxyEnabledUseCase: ObserveProxyEnabledUseCase,
     observeProxyStateUseCase: ObserveProxyStateUseCase,
     observeMascotEnabledUseCase: ObserveMascotEnabledUseCase,
@@ -52,6 +54,12 @@ class ProxyViewModel(
     fun onEnabledChange(enabled: Boolean) {
         viewModelScope.launch {
             withContext(dispatcherProvider.viewModel) { setProxyEnabledUseCase(enabled) }
+        }
+    }
+
+    fun onRetry() {
+        viewModelScope.launch {
+            withContext(dispatcherProvider.viewModel) { retryProxyUseCase() }
         }
     }
 }
