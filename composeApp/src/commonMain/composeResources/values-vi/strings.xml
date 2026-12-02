@@ -785,7 +785,7 @@
     <string name="proxy_once_hint">Chứng chỉ chỉ cài một lần. Lần sau chỉ cần proxy Wi-Fi.</string>
     <string name="proxy_activate">Bật proxy</string>
     <string name="proxy_disable">Tắt</string>
-    <string name="proxy_wake_up">Wake up…</string>
+    <string name="proxy_wake_up">Đánh thức…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Chứng chỉ</string>
     <string name="proxy_step_app_label">Ứng dụng của bạn</string>

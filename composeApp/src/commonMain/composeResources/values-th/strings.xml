@@ -785,7 +785,7 @@
     <string name="proxy_once_hint">ติดตั้งใบรับรองครั้งเดียว ครั้งต่อไปใช้เพียงพร็อกซี Wi-Fi</string>
     <string name="proxy_activate">เปิดใช้งานพร็อกซี</string>
     <string name="proxy_disable">ปิดใช้งาน</string>
-    <string name="proxy_wake_up">Wake up…</string>
+    <string name="proxy_wake_up">ปลุก…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">ใบรับรอง</string>
     <string name="proxy_step_app_label">แอปของคุณ</string>

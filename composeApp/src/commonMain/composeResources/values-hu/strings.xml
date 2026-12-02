@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">A tanúsítványt egyszer kell telepíteni. Legközelebb csak a Wi-Fi proxy kell.</string>
     <string name="proxy_activate">Proxy aktiválása</string>
     <string name="proxy_disable">Kikapcsolás</string>
-    <string name="proxy_wake_up">Wake up…</string>
+    <string name="proxy_wake_up">Felébresztés…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Tanúsítvány</string>
     <string name="proxy_step_app_label">Az alkalmazásod</string>

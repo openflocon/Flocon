@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">Το πιστοποιητικό εγκαθίσταται μία φορά. Την επόμενη φορά χρειάζεται μόνο το proxy του Wi-Fi.</string>
     <string name="proxy_activate">Ενεργοποίηση του proxy</string>
     <string name="proxy_disable">Απενεργοποίηση</string>
-    <string name="proxy_wake_up">Wake up…</string>
+    <string name="proxy_wake_up">Αφύπνιση…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Πιστοποιητικό</string>
     <string name="proxy_step_app_label">Η εφαρμογή σας</string>

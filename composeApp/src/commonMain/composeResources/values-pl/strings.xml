@@ -806,7 +806,7 @@
     <string name="proxy_once_hint">Certyfikat instaluje się raz. Następnym razem wystarczy samo proxy Wi-Fi.</string>
     <string name="proxy_activate">Włącz proxy</string>
     <string name="proxy_disable">Wyłącz</string>
-    <string name="proxy_wake_up">Wake up…</string>
+    <string name="proxy_wake_up">Obudź…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Certyfikat</string>
     <string name="proxy_step_app_label">Twoja aplikacja</string>

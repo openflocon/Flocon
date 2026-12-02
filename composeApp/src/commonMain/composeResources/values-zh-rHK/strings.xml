@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">憑證只需安裝一次。下次只需設定 Wi-Fi 代理。</string>
     <string name="proxy_activate">啟用代理</string>
     <string name="proxy_disable">停用</string>
-    <string name="proxy_wake_up">Wake up…</string>
+    <string name="proxy_wake_up">喚醒…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">憑證</string>
     <string name="proxy_step_app_label">你的應用程式</string>
