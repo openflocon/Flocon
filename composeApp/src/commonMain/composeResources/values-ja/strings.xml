@@ -785,7 +785,7 @@
     <string name="proxy_once_hint">証明書のインストールは一度だけです。次回以降は Wi-Fi プロキシの設定のみ必要です。</string>
     <string name="proxy_activate">プロキシを有効にする</string>
     <string name="proxy_disable">無効にする</string>
-    <string name="proxy_wake_up">起動する…</string>
+    <string name="proxy_wake_up">目覚めよ…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">証明書</string>
     <string name="proxy_step_app_label">アプリ</string>

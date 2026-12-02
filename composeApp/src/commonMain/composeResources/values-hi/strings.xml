@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">सर्टिफ़िकेट एक बार इंस्टॉल होता है। अगली बार सिर्फ़ Wi-Fi प्रॉक्सी चाहिए।</string>
     <string name="proxy_activate">प्रॉक्सी चालू करें</string>
     <string name="proxy_disable">बंद करें</string>
-    <string name="proxy_wake_up">जगाएँ…</string>
+    <string name="proxy_wake_up">जागो…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">सर्टिफ़िकेट</string>
     <string name="proxy_step_app_label">आपका ऐप</string>

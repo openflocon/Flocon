@@ -806,7 +806,7 @@
     <string name="proxy_once_hint">Certifikát se instaluje jednou. Příště stačí jen proxy Wi-Fi.</string>
     <string name="proxy_activate">Aktivovat proxy</string>
     <string name="proxy_disable">Vypnout</string>
-    <string name="proxy_wake_up">Probudit…</string>
+    <string name="proxy_wake_up">Probuď se…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Certifikát</string>
     <string name="proxy_step_app_label">Vaše aplikace</string>

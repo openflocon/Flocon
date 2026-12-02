@@ -785,7 +785,7 @@
     <string name="proxy_once_hint">Sijil dipasang sekali sahaja. Seterusnya, hanya proksi Wi-Fi diperlukan.</string>
     <string name="proxy_activate">Aktifkan proksi</string>
     <string name="proxy_disable">Nyahaktif</string>
-    <string name="proxy_wake_up">Bangunkan…</string>
+    <string name="proxy_wake_up">Bangun…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Sijil</string>
     <string name="proxy_step_app_label">Aplikasi anda</string>

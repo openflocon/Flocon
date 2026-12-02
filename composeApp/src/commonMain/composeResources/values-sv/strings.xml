@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">Certifikatet installeras en gång. Nästa gång behövs bara Wi-Fi-proxyn.</string>
     <string name="proxy_activate">Aktivera proxyn</string>
     <string name="proxy_disable">Inaktivera</string>
-    <string name="proxy_wake_up">Väck…</string>
+    <string name="proxy_wake_up">Vakna…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Certifikat</string>
     <string name="proxy_step_app_label">Din app</string>

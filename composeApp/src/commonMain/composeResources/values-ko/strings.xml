@@ -785,7 +785,7 @@
     <string name="proxy_once_hint">인증서는 한 번만 설치하면 됩니다. 다음부터는 Wi-Fi 프록시만 설정하세요.</string>
     <string name="proxy_activate">프록시 활성화</string>
     <string name="proxy_disable">비활성화</string>
-    <string name="proxy_wake_up">깨우기…</string>
+    <string name="proxy_wake_up">일어나…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">인증서</string>
     <string name="proxy_step_app_label">내 앱</string>
