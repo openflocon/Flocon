@@ -799,7 +799,7 @@
     <string name="proxy_once_hint">Certificatul se instalează o singură dată. Data viitoare e nevoie doar de proxy-ul Wi-Fi.</string>
     <string name="proxy_activate">Activează proxy-ul</string>
     <string name="proxy_disable">Dezactivează</string>
-    <string name="proxy_wake_up">Trezește…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Certificat</string>
     <string name="proxy_step_app_label">Aplicația ta</string>

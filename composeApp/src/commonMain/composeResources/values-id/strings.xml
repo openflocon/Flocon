@@ -785,7 +785,7 @@
     <string name="proxy_once_hint">Sertifikat cukup dipasang sekali. Berikutnya, hanya proxy Wi-Fi yang diperlukan.</string>
     <string name="proxy_activate">Aktifkan proxy</string>
     <string name="proxy_disable">Nonaktifkan</string>
-    <string name="proxy_wake_up">Bangunkan…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Sertifikat</string>
     <string name="proxy_step_app_label">Aplikasi Anda</string>

@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">Sertifika bir kez kurulur. Bir sonraki sefer yalnızca Wi-Fi proxy'si gerekir.</string>
     <string name="proxy_activate">Proxy'yi etkinleştir</string>
     <string name="proxy_disable">Devre dışı bırak</string>
-    <string name="proxy_wake_up">Uyandır…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Sertifika</string>
     <string name="proxy_step_app_label">Uygulamanız</string>

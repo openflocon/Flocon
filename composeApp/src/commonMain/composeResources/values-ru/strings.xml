@@ -806,7 +806,7 @@
     <string name="proxy_once_hint">Сертификат устанавливается один раз. В следующий раз нужен только прокси Wi-Fi.</string>
     <string name="proxy_activate">Включить прокси</string>
     <string name="proxy_disable">Отключить</string>
-    <string name="proxy_wake_up">Разбудить…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Сертификат</string>
     <string name="proxy_step_app_label">Ваше приложение</string>

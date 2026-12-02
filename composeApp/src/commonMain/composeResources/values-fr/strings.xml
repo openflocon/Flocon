@@ -791,7 +791,7 @@
     <string name="proxy_once_hint">Le certificat ne s'installe qu'une fois. La prochaine fois, seul le proxy Wi-Fi suffit.</string>
     <string name="proxy_activate">Activer le proxy</string>
     <string name="proxy_disable">Désactiver</string>
-    <string name="proxy_wake_up">Réveille-toi…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">Certificat</string>
     <string name="proxy_step_app_label">Ton app</string>

@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">Das Zertifikat wird nur einmal installiert. Beim nächsten Mal genügt der WLAN-Proxy.</string>
     <string name="proxy_activate">Proxy aktivieren</string>
     <string name="proxy_disable">Deaktivieren</string>
-    <string name="proxy_wake_up">Aufwecken…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">WLAN</string>
     <string name="proxy_step_certificate_label">Zertifikat</string>
     <string name="proxy_step_app_label">Deine App</string>

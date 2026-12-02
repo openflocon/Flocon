@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">Het certificaat wordt één keer geïnstalleerd. De volgende keer is alleen de wifi-proxy nodig.</string>
     <string name="proxy_activate">Proxy activeren</string>
     <string name="proxy_disable">Uitschakelen</string>
-    <string name="proxy_wake_up">Wakker maken…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wifi</string>
     <string name="proxy_step_certificate_label">Certificaat</string>
     <string name="proxy_step_app_label">Je app</string>

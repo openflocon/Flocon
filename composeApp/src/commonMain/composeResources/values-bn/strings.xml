@@ -792,7 +792,7 @@
     <string name="proxy_once_hint">সার্টিফিকেট একবারই ইনস্টল হয়। পরের বার শুধু Wi-Fi প্রক্সি লাগবে।</string>
     <string name="proxy_activate">প্রক্সি চালু করুন</string>
     <string name="proxy_disable">বন্ধ করুন</string>
-    <string name="proxy_wake_up">জাগান…</string>
+    <string name="proxy_wake_up">Wake up…</string>
     <string name="proxy_step_wifi_label">Wi-Fi</string>
     <string name="proxy_step_certificate_label">সার্টিফিকেট</string>
     <string name="proxy_step_app_label">আপনার অ্যাপ</string>
