@@ -104,13 +104,15 @@ Searches a text in the headers, bodies, url, method and status of the captured c
 
 ## Mocks
 
-Mocks make the app receive a fake response (or throw an exception) instead of calling the server. They apply immediately when the app is connected to Flocon. See [Mocking](mocking.md).
+Mocks substitute a response or simulate a network failure. They work with [SDK apps](mocking.md) and [Flocon Proxy](proxy.md#mock-proxied-requests).
+
+To target Flocon Proxy, use the device ID from `list_devices` and `packageName: "flocon.proxy"`. A device-scoped rule applies to HTTP traffic from any app on that device that uses the proxy. For an exception mock, the proxy closes the connection and the client decides which error to report.
 
 ### `list_network_mocks`
 
 :material-eye: **Read-only** · **Targets: device / app**
 
-Lists the mocks of the app, including the ones shared with all apps. Bodies are not returned.
+Lists mocks for the app or proxy target, including shared mocks.
 
 | Parameter | Type | Req. | Description |
 |---|---|:---:|---|

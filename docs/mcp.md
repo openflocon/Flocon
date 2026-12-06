@@ -225,7 +225,7 @@ Flocon Desktop must be running: the MCP server starts with it. Declare it in you
 
 **It can act**:
 
-- **On app behavior**: create and edit [network mocks](mocking.md), simulate a [bad network](bad-quality.md), inject a WebSocket message, edit the value of an existing preference key.
+- **On app behavior**: create and edit [network mocks](mocking.md), including [HTTP mocks for a device using Flocon Proxy](proxy.md#mock-proxied-requests), simulate a [bad network](bad-quality.md), inject a WebSocket message, or edit the value of an existing preference key.
 - **On the device**: open a [deeplink](deeplink.md), take a screenshot, record the screen, move the accessibility focus.
 - **On Flocon Desktop**: show a zone of the timeline or a screen in the window, change the server ports.
 

@@ -23,6 +23,7 @@ import io.github.openflocon.domain.network.models.FloconNetworkCallIdDomainModel
 import io.github.openflocon.domain.network.models.FloconNetworkResponseOnlyDomainModel
 import io.github.openflocon.domain.network.models.MockNetworkDomainModel
 import io.github.openflocon.domain.network.models.NetworkWebsocketId
+import io.github.openflocon.domain.proxy.models.PROXY_APP_PACKAGE_NAME
 import kotlinx.serialization.json.Json
 
 class NetworkRemoteDataSourceImpl(
@@ -34,6 +35,8 @@ class NetworkRemoteDataSourceImpl(
         deviceIdAndPackageName: DeviceIdAndPackageNameDomainModel,
         mocks: List<MockNetworkDomainModel>,
     ) {
+        // ProxyManager streams the saved rules to the proxy process.
+        if (deviceIdAndPackageName.packageName == PROXY_APP_PACKAGE_NAME) return
         server.sendMessageToClient(
             deviceIdAndPackageName = deviceIdAndPackageName.toRemote(),
             message = FloconOutgoingMessageDataModel(

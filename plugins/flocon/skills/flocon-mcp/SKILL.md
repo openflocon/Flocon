@@ -70,6 +70,7 @@ The tools are shared by every SDK, but each SDK sends what it supports. With the
 
 ## Rules
 
+- For traffic captured with Flocon Proxy, target the device with `packageName: "flocon.proxy"`, or create a mock from a captured request using `fromCallId`. A proxy rule applies to the device's matching proxied HTTP traffic across apps. An exception mock closes the connection.
 - Mocks change the app behavior: prefer disabling a mock (`update_network_mock`) over deleting it, and tell the user which mocks you left enabled.
 - `query_database` is read only (`SELECT`, `PRAGMA` without value, `EXPLAIN`): always add a `LIMIT`.
 - The captured data stays read only: network calls, files, databases, preferences (except `set_shared_preference_value`), analytics events, feature flags, crashes, the timeline, tables, dashboards, images and WebView events cannot be modified, deleted or replayed through the tools (`get_dashboard` cannot trigger a button or a field). `read_file` only saves a copy of the file on the computer.

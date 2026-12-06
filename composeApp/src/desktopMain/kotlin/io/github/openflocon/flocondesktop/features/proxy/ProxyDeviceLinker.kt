@@ -48,13 +48,15 @@ class ProxyDeviceLinker(
         try {
             while (true) {
                 val adbPath = settingsRepository.getAdbPath()
-                if (adbPath != null) {
-                    val phones = findPhones(adbPath, proxyPort, caPort, portBySerial, adbDeviceBySerial)
-                    val command = buildProxyDevicesCommand(phones, portBySerial).toString()
-                    if (command != lastCommand) {
-                        send(command)
-                        lastCommand = command
-                    }
+                val phones = if (adbPath != null) {
+                    findPhones(adbPath, proxyPort, caPort, portBySerial, adbDeviceBySerial)
+                } else {
+                    emptyList()
+                }
+                val command = buildProxyDevicesCommand(phones, portBySerial).toString()
+                if (command != lastCommand) {
+                    send(command)
+                    lastCommand = command
                 }
                 withTimeoutOrNull(REFRESH_MS) { refreshRequests.receive() }
             }

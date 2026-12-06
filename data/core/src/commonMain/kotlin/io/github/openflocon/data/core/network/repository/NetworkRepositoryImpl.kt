@@ -26,6 +26,7 @@ import io.github.openflocon.domain.network.repository.NetworkBadQualityRepositor
 import io.github.openflocon.domain.network.repository.NetworkImageRepository
 import io.github.openflocon.domain.network.repository.NetworkMocksRepository
 import io.github.openflocon.domain.network.repository.NetworkRepository
+import io.github.openflocon.domain.proxy.models.ProxyNetworkMockDomainModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
@@ -314,6 +315,8 @@ class NetworkRepositoryImpl(
             mock = mock,
         )
     }
+
+    override fun observeEnabledProxyMocks(): Flow<List<ProxyNetworkMockDomainModel>> = networkMocksLocalDataSource.observeEnabledProxyMocks().flowOn(dispatcherProvider.data)
 
     override suspend fun observeAll(deviceIdAndPackageName: DeviceIdAndPackageNameDomainModel): Flow<List<MockNetworkDomainModel>> = networkMocksLocalDataSource.observeAll(
         deviceIdAndPackageName = deviceIdAndPackageName,

@@ -19,7 +19,9 @@
 // connectionType is left out for a device of the SDK: its own connection type is kept (adb stays on).
 // "ips": the Wi-Fi addresses of the phones. "ports": one extra proxy port per phone plugged with
 // `adb reverse` (all of them reach the proxy from 127.0.0.1, only the port tells them apart).
-// Each command replaces the previous one. When stdin closes (Flocon died), the proxy stops.
+//   {"cmd":"mocks","mocks":[{"deviceId":null,"mock":{"expectation":{...},"response":{...}}}]}
+// Each command replaces the previous command of the same kind. A null deviceId is shared.
+// When stdin closes (Flocon died), the proxy stops.
 
 import * as mockttp from "mockttp";
 import { createInterface } from "node:readline";
@@ -30,6 +32,7 @@ import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
 import { FLOCON_LOGO } from "./logo";
 import { networkInterfaces } from "node:os";
+import { installProxyMocks, MOCK_RULE_ID, parseProxyMocks } from "./proxy-mocks";
 
 // ---------- Args ----------
 function emit(obj: unknown) {
@@ -50,6 +53,7 @@ const FLOCON_WS = arg("flocon-ws", "wss://127.0.0.1:9023/");
 const CA_DIR = arg("ca-dir");
 const VERSION = "0.1.0";
 const APP_INSTANCE = Date.now();
+let proxyMocks: ReturnType<typeof parseProxyMocks> = [];
 const MAX_BODY = 2 * 1024 * 1024; // bodies above 2 MB are truncated
 
 // ---------- CA (created once, reused across launches) ----------
@@ -353,41 +357,41 @@ async function startProxyServer(ca: CA, port: number, extraPort: boolean): Promi
   // (whose self-signed certificate the proxy would refuse), and they are not the traffic of the app anyway.
   const thisComputer = ["localhost", "127.0.0.1", ...localIPv4s()].map((hostname) => ({ hostname }));
   const proxy = mockttp.getLocal({ https: { ...ca, tlsPassthrough: thisComputer }, http2: "fallback" });
-  await proxy.forAnyRequest().thenPassThrough();
+  const deviceOfRequest = (ip: string | undefined) => deviceOf(clientIp(ip), extraPort ? port : null);
+  await installProxyMocks(proxy, () => proxyMocks, (ip) => deviceOfRequest(ip).deviceId);
   await proxy.forAnyWebSocket().thenPassThrough();
 
-  // the device is picked when the request starts: its response goes to the same device
-  const deviceByRequest = new Map<string, Device>();
-  const startByRequest = new Map<string, number>();
-  const deviceOfRequest = (ip: string | undefined) => deviceOf(clientIp(ip), extraPort ? port : null);
+  // The response uses the same device and mock decision as the logged request.
+  const calls = new Map<string, { device: Device; start: number; isMocked: boolean; logged: Promise<void> }>();
   const done = (id: string) => {
-    const device = deviceByRequest.get(id);
-    const start = startByRequest.get(id);
-    deviceByRequest.delete(id);
-    startByRequest.delete(id);
-    return { device, start };
+    const call = calls.get(id);
+    calls.delete(id);
+    return call;
   };
 
-  await proxy.on("request", async (req) => {
+  await proxy.on("request", (req) => {
     const device = deviceOfRequest(req.remoteIpAddress);
-    deviceByRequest.set(req.id, device);
-    startByRequest.set(req.id, req.timingEvents.startTime);
-    const body = await readBody(req.body);
-    sendToFlocon(device, "network", "log_network_call_request", {
-      floconCallId: req.id,
-      floconNetworkType: "http",
-      isMocked: false,
-      url: req.url,
-      method: req.method,
-      startTime: req.timingEvents.startTime,
-      requestHeaders: flatHeaders(req.headers),
-      requestBody: body.text,
-      requestSize: body.size,
+    const isMocked = req.matchedRuleId === MOCK_RULE_ID;
+    const logged = readBody(req.body).then((body) => {
+      sendToFlocon(device, "network", "log_network_call_request", {
+        floconCallId: req.id,
+        floconNetworkType: "http",
+        isMocked,
+        url: req.url,
+        method: req.method,
+        startTime: req.timingEvents.startTime,
+        requestHeaders: flatHeaders(req.headers),
+        requestBody: body.text,
+        requestSize: body.size,
+      });
     });
+    calls.set(req.id, { device, start: req.timingEvents.startTime, isMocked, logged });
   });
 
   await proxy.on("response", async (res) => {
-    const { device, start } = done(res.id);
+    const { device, start, isMocked, logged } = done(res.id) ?? {};
+    // Desktop associates responses with a request already in the log.
+    await logged;
     const headers = flatHeaders(res.headers);
     const contentType = headers["content-type"] ?? null;
     const isImage = !!contentType?.startsWith("image/");
@@ -395,7 +399,7 @@ async function startProxyServer(ca: CA, port: number, extraPort: boolean): Promi
     sendToFlocon(device ?? unlinkedDevice("unknown"), "network", "log_network_call_response", {
       floconCallId: res.id,
       floconNetworkType: "http",
-      isMocked: false,
+      isMocked: isMocked ?? false,
       durationMs: start ? Date.now() - start : 0,
       responseHttpCode: res.statusCode,
       responseContentType: contentType,
@@ -406,12 +410,13 @@ async function startProxyServer(ca: CA, port: number, extraPort: boolean): Promi
     });
   });
 
-  await proxy.on("abort", (req) => {
-    const { device, start } = done(req.id);
+  await proxy.on("abort", async (req) => {
+    const { device, start, isMocked, logged } = done(req.id) ?? {};
+    await logged;
     sendToFlocon(device ?? deviceOfRequest(req.remoteIpAddress), "network", "log_network_call_response", {
       floconCallId: req.id,
       floconNetworkType: "http",
-      isMocked: false,
+      isMocked: isMocked ?? (req.matchedRuleId === MOCK_RULE_ID),
       durationMs: start ? Date.now() - start : 0,
       responseHeaders: {},
       responseError: "Aborted",
@@ -430,6 +435,7 @@ async function startProxyServer(ca: CA, port: number, extraPort: boolean): Promi
 
 // one proxy per `adb reverse` phone, started and stopped by the "devices" commands
 const extraProxies = new Map<number, Promise<mockttp.Mockttp | null>>();
+let proxyStarted = false;
 
 function syncExtraProxies(ca: CA, ports: number[]) {
   for (const [port, proxy] of extraProxies) {
@@ -450,28 +456,52 @@ function syncExtraProxies(ca: CA, ports: number[]) {
   }
 }
 
-function onCommand(ca: CA, line: string) {
+function onCommand(ca: CA, line: string): "mocks" | "devices" | undefined {
   let command: any;
   try {
     command = JSON.parse(line);
   } catch {
     return;
   }
+  if (command?.cmd === "mocks" && Array.isArray(command.mocks)) {
+    proxyMocks = parseProxyMocks(command.mocks);
+    return "mocks";
+  }
   if (command?.cmd !== "devices") return;
   deviceByIp = parseDevices(command.ips);
   const byPort = parseDevices(command.ports);
   deviceByPort = new Map([...byPort].map(([port, device]) => [Number(port), device]));
   reportedIps.clear(); // a phone still unknown is reported again
+  if (proxyStarted) syncLinkedPorts(ca);
+  return "devices";
+}
+
+function syncLinkedPorts(ca: CA) {
   syncExtraProxies(ca, [...deviceByPort.keys()].filter((port) => Number.isInteger(port) && port > 0));
 }
 
 // ---------- Main ----------
 async function main() {
   const ca = await loadOrCreateCA();
+  const input = createInterface({ input: process.stdin });
+  const exitOnClose = () => process.exit(0);
+  input.once("close", exitOnClose);
+  const pending = new Set(["mocks", "devices"]);
+  const initialConfig = new Promise<void>((resolve) => {
+    input.on("line", (line) => {
+      const command = onCommand(ca, line);
+      if (command && pending.delete(command) && pending.size === 0) resolve();
+    });
+  });
+  // The first request needs both the saved rules and the device identity they target.
+  if (process.argv.includes("--wait-for-config")) await initialConfig;
   connectFlocon();
   startCAServer(ca.cert);
 
   const proxy = await startProxyServer(ca, PROXY_PORT, false);
+  proxyStarted = true;
+  syncLinkedPorts(ca);
+  await Promise.all(extraProxies.values());
   emit({ event: "ready", proxyPort: proxy.port, caPort: CA_PORT, ips: localIPv4s() });
 
   const stop = async () => {
@@ -483,9 +513,7 @@ async function main() {
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
   // Commands of Flocon Desktop. If Flocon dies without killing us, our stdin closes: stop too.
-  createInterface({ input: process.stdin })
-    .on("line", (line) => onCommand(ca, line))
-    .on("close", stop);
+  input.off("close", exitOnClose).once("close", stop);
 }
 
 // One bad request must not stop the capture of the others: log it and keep running.

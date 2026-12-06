@@ -12,7 +12,8 @@ internal const val MAX_BODY_CHARS = 200_000
 
 private const val MOCK_ID_DESCRIPTION = "Id of the mock, from list_network_mocks."
 private const val URL_PATTERN_DESCRIPTION =
-    "Regex that must match the whole url of the request, query included. Ex: \".*/users/[0-9]+\" or \".*/login.*\"."
+    "Regex that must match the whole url of the request, query included. Ex: \".*/users/[0-9]+\" or \".*/login.*\". " +
+        "For a proxy target, use JavaScript-compatible regex syntax."
 private const val METHOD_DESCRIPTION = "HTTP method to match, ex: \"GET\", or \"$METHOD_WILDCARD\" for any method."
 private const val DISPLAY_NAME_DESCRIPTION = "Name displayed in Flocon."
 private const val HTTP_CODE_DESCRIPTION = "HTTP status code of the mocked response, from 100 to 599. Default 200."
@@ -22,7 +23,7 @@ private const val HEADERS_DESCRIPTION = "Headers of the mocked response, ex: {\"
 private const val DELAY_MS_DESCRIPTION = "Delay before the mocked response, in milliseconds. Default 0."
 private const val EXCEPTION_CLASS_PATH_DESCRIPTION = "Instead of a response, the request throws this exception. " +
     "Ex: java.net.SocketTimeoutException, java.net.UnknownHostException, java.net.ConnectException, " +
-    "javax.net.ssl.SSLHandshakeException, java.io.IOException."
+    "javax.net.ssl.SSLHandshakeException, java.io.IOException. In proxy mode the connection is closed."
 
 /**
  * Arguments describing the mocked response, a body or an exception

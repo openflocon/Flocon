@@ -1,7 +1,11 @@
 package io.github.openflocon.flocondesktop.features.proxy
 
 import co.touchlab.kermit.Logger
+import com.flocon.data.remote.network.mapper.toRemote
+import com.flocon.data.remote.network.models.MockNetworkResponseDataModel
+import io.github.openflocon.domain.network.repository.NetworkMocksRepository
 import io.github.openflocon.domain.proxy.models.ProxyStateDomainModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,6 +22,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.net.ServerSocket
 import java.util.concurrent.TimeUnit
@@ -35,6 +41,7 @@ class ProxyManager(
     private val appVersion: String,
     private val scope: CoroutineScope,
     private val deviceLinker: ProxyDeviceLinker,
+    private val networkMocksRepository: NetworkMocksRepository,
 ) {
     private val _state = MutableStateFlow<ProxyStateDomainModel>(ProxyStateDomainModel.Stopped)
     val state: StateFlow<ProxyStateDomainModel> = _state.asStateFlow()
@@ -122,6 +129,7 @@ class ProxyManager(
                     "--flocon-ws",
                     floconWebsocketUrl,
                     "--locale", locale,
+                    "--wait-for-config",
                     "--ca-dir",
                     File(dataDir, "proxy-ca").absolutePath,
                 ),
@@ -140,26 +148,42 @@ class ProxyManager(
             return null
         }
 
-        val stdin = p.outputStream.bufferedWriter()
+        val stdin = p.outputStream.bufferedWriter(Charsets.UTF_8)
+        fun sendCommand(command: String) {
+            synchronized(stdin) {
+                stdin.write(command)
+                stdin.newLine()
+                stdin.flush()
+            }
+        }
+
+        val mocksJob = scope.launch(Dispatchers.IO) {
+            try {
+                networkMocksRepository.observeEnabledProxyMocks().collect { rules ->
+                    val mocks = rules.map { ProxyMockRule(it.deviceId, toRemote(it.mock)) }
+                    sendCommand(Json.encodeToString(ProxyMocksCommand(cmd = "mocks", mocks = mocks)))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e(e) { "Cannot sync mocks to flocon-proxy" }
+                // A restarted proxy subscribes again and gets the current snapshot.
+                p.destroy()
+            }
+        }
         val refreshRequests = Channel<Unit>(Channel.CONFLATED)
-        var linkJob: Job? = null
+        val linkJob = scope.launch(Dispatchers.IO) {
+            deviceLinker.run(proxyPort, caPort, refreshRequests) { command ->
+                // The process may already be stopping. Its replacement receives the initial mapping again.
+                runCatching { sendCommand(command) }
+            }
+        }
         try {
             p.inputStream.bufferedReader().useLines { lines ->
                 lines.forEach { line ->
                     when (val event = parseProxyEvent(line)) {
                         is ProxyEvent.Ready -> {
                             _state.value = ProxyStateDomainModel.Running(event.proxyPort, event.caPort, event.ips)
-                            linkJob?.cancel()
-                            linkJob = scope.launch(Dispatchers.IO) {
-                                deviceLinker.run(event.proxyPort, event.caPort, refreshRequests) { command ->
-                                    // the process may be dead already: it is restarted, the command is sent again then
-                                    runCatching {
-                                        stdin.write(command)
-                                        stdin.newLine()
-                                        stdin.flush()
-                                    }
-                                }
-                            }
                         }
 
                         is ProxyEvent.Error -> _state.value = ProxyStateDomainModel.Failed(event.message)
@@ -174,7 +198,10 @@ class ProxyManager(
             }
         } finally {
             // removes the `adb reverse` of the phones, also when the proxy is stopped
-            withContext(NonCancellable) { linkJob?.cancelAndJoin() }
+            withContext(NonCancellable) {
+                mocksJob.cancelAndJoin()
+                linkJob.cancelAndJoin()
+            }
         }
         return p.waitFor()
     }
@@ -217,6 +244,15 @@ class ProxyManager(
         private const val STABLE_RUN_MS = 30_000L
     }
 }
+
+@Serializable
+private data class ProxyMocksCommand(
+    val cmd: String,
+    val mocks: List<ProxyMockRule>,
+)
+
+@Serializable
+private data class ProxyMockRule(val deviceId: String?, val mock: MockNetworkResponseDataModel)
 
 internal fun currentPlatformFolder(
     osName: String = System.getProperty("os.name"),

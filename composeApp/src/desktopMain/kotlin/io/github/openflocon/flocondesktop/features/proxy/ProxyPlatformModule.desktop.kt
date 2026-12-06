@@ -17,6 +17,7 @@ actual val proxyPlatformModule: Module = module {
             appVersion = BuildConfig.APP_VERSION,
             scope = get(),
             deviceLinker = get(),
+            networkMocksRepository = get(),
         )
     }
     singleOf(::ProxyDeviceLinker)

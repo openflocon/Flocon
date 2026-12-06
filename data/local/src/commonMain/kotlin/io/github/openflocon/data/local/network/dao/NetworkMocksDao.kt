@@ -36,6 +36,15 @@ interface NetworkMocksDao {
 
     @Query(
         """
+        SELECT * FROM MockNetworkEntity
+        WHERE isEnabled = 1 AND (deviceId IS NULL OR packageName = :packageName)
+        ORDER BY mockId
+    """
+    )
+    fun observeEnabledProxyMocks(packageName: String): Flow<List<MockNetworkEntity>>
+
+    @Query(
+        """
         SELECT * FROM MockNetworkEntity 
         WHERE (
             (deviceId = :deviceId AND packageName = :packageName)

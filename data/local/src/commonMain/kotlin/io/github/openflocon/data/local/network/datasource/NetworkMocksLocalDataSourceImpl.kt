@@ -6,6 +6,8 @@ import io.github.openflocon.data.local.network.mapper.toDomain
 import io.github.openflocon.data.local.network.mapper.toEntity
 import io.github.openflocon.domain.device.models.DeviceIdAndPackageNameDomainModel
 import io.github.openflocon.domain.network.models.MockNetworkDomainModel
+import io.github.openflocon.domain.proxy.models.PROXY_APP_PACKAGE_NAME
+import io.github.openflocon.domain.proxy.models.ProxyNetworkMockDomainModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -44,6 +46,12 @@ class NetworkMocksLocalDataSourceImpl(
         it.toDomain(
             json = json,
         )
+    }
+
+    override fun observeEnabledProxyMocks(): Flow<List<ProxyNetworkMockDomainModel>> = dao.observeEnabledProxyMocks(PROXY_APP_PACKAGE_NAME).map { entities ->
+        entities.mapNotNull { entity ->
+            entity.toDomain(json)?.let { ProxyNetworkMockDomainModel(entity.deviceId, it) }
+        }
     }
 
     override suspend fun observeAll(

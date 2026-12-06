@@ -2,6 +2,7 @@ package io.github.openflocon.data.core.network.datasource
 
 import io.github.openflocon.domain.device.models.DeviceIdAndPackageNameDomainModel
 import io.github.openflocon.domain.network.models.MockNetworkDomainModel
+import io.github.openflocon.domain.proxy.models.ProxyNetworkMockDomainModel
 import kotlinx.coroutines.flow.Flow
 
 interface NetworkMocksLocalDataSource {
@@ -17,6 +18,8 @@ interface NetworkMocksLocalDataSource {
     suspend fun getAllEnabledMocks(
         deviceIdAndPackageName: DeviceIdAndPackageNameDomainModel,
     ): List<MockNetworkDomainModel>
+
+    fun observeEnabledProxyMocks(): Flow<List<ProxyNetworkMockDomainModel>>
 
     suspend fun observeAll(
         deviceIdAndPackageName: DeviceIdAndPackageNameDomainModel,

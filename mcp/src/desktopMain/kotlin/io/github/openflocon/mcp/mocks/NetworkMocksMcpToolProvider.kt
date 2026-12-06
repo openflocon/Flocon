@@ -6,6 +6,7 @@ import io.github.openflocon.domain.network.models.FloconNetworkCallDomainModel
 import io.github.openflocon.domain.network.models.MockNetworkDomainModel
 import io.github.openflocon.domain.network.repository.NetworkMocksRepository
 import io.github.openflocon.domain.network.repository.NetworkRepository
+import io.github.openflocon.domain.proxy.models.PROXY_APP_PACKAGE_NAME
 import io.github.openflocon.mcp.ARG_DEVICE_ID
 import io.github.openflocon.mcp.ARG_PACKAGE_NAME
 import io.github.openflocon.mcp.McpTargetArguments
@@ -33,9 +34,8 @@ internal class NetworkMocksMcpToolProvider(
         server.addTypedTool(
             name = "list_network_mocks",
             title = "List network mocks",
-            description = "Lists the network mocks configured in Flocon for the mobile app: the requests matching a mock " +
-                "receive the mocked response instead of reaching the server. Includes the mocks shared with all the apps. " +
-                "Bodies are not returned: use get_network_mock for the details.",
+            description = "Lists the network mocks configured for an app or for a device's Flocon Proxy traffic " +
+                "(packageName: flocon.proxy). Includes shared mocks.",
             annotations = readOnlyToolAnnotations,
             handler = ::listMocks,
         )
@@ -51,11 +51,11 @@ internal class NetworkMocksMcpToolProvider(
         server.addTypedTool(
             name = "create_network_mock",
             title = "Create network mock",
-            description = "Creates a network mock: the requests of the mobile app matching the url pattern and the method " +
-                "will receive the mocked response (or throw the exception) instead of reaching the server. " +
+            description = "Creates a network mock for an app or for a device's Flocon Proxy traffic (packageName: flocon.proxy). " +
+                "Matching requests receive a mocked response or a simulated failure without contacting the server. " +
                 "Use fromCallId to start from a call captured by Flocon (exact url, method and response), " +
                 "then override what you need, ex: only httpCode to simulate a server error. " +
-                "The mock is applied immediately when the app is connected to Flocon.",
+                "For a proxy target, an exception mock closes the network connection.",
             annotations = writeToolAnnotations(destructive = false, idempotent = false),
             handler = ::createMock,
         )
@@ -181,6 +181,7 @@ internal class NetworkMocksMcpToolProvider(
         return NetworkMockChangeMcpResult(
             message = when {
                 !mock.isEnabled -> "Mock created, disabled: enable it with update_network_mock."
+                target.packageName == PROXY_APP_PACKAGE_NAME -> "Mock created for requests from this device through Flocon Proxy."
                 isApplied -> "Mock created, it is applied by the app from now on."
                 else -> "Mock created, it will be applied when the app connects to Flocon."
             },

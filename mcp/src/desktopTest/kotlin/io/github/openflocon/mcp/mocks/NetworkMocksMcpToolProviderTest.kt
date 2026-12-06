@@ -5,6 +5,8 @@ import io.github.openflocon.domain.device.models.DeviceIdAndPackageNameDomainMod
 import io.github.openflocon.domain.network.models.MockNetworkDomainModel
 import io.github.openflocon.domain.network.models.NetworkWebsocketId
 import io.github.openflocon.domain.network.repository.NetworkMocksRepository
+import io.github.openflocon.domain.proxy.models.PROXY_APP_PACKAGE_NAME
+import io.github.openflocon.domain.proxy.models.ProxyNetworkMockDomainModel
 import io.github.openflocon.mcp.FakeDevicesRepository
 import io.github.openflocon.mcp.FakeNetworkRepository
 import io.github.openflocon.mcp.McpTestServer
@@ -15,6 +17,7 @@ import io.github.openflocon.mcp.targetResolver
 import io.github.openflocon.mcp.text
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -36,8 +39,12 @@ class NetworkMocksMcpToolProviderTest {
     private val sample = DeviceIdAndPackageNameDomainModel(deviceId = "pixel", packageName = "io.flocon.sample", appInstance = 2)
     private val other = DeviceIdAndPackageNameDomainModel(deviceId = "pixel", packageName = "io.flocon.other", appInstance = 1)
 
+    private val proxy = DeviceIdAndPackageNameDomainModel(deviceId = "pixel", packageName = PROXY_APP_PACKAGE_NAME, appInstance = 3)
+
     private val devicesRepository = FakeDevicesRepository(
-        devicesWithApps = mapOf(pixel to listOf(app("io.flocon.sample", lastAppInstance = 2), app("io.flocon.other"))),
+        devicesWithApps = mapOf(
+            pixel to listOf(app("io.flocon.sample", lastAppInstance = 2), app("io.flocon.other"), app(PROXY_APP_PACKAGE_NAME, lastAppInstance = 3)),
+        ),
         currentDeviceIdValue = "pixel",
         selectedApps = mapOf("pixel" to "io.flocon.sample"),
         activeDevicesValue = setOf(sample),
@@ -175,6 +182,30 @@ class NetworkMocksMcpToolProviderTest {
         assertTrue(stored.isEnabled)
         // sent to the connected app
         assertEquals(listOf(stored), mocksRepository.sentToDevice[sample])
+    }
+
+    @Test
+    fun `create and disable a proxy mock for a specific device`() = runBlocking {
+        val created = server.callTool(
+            "create_network_mock",
+            mapOf("deviceId" to "pixel", "packageName" to PROXY_APP_PACKAGE_NAME, "urlPattern" to ".*/login", "httpCode" to 503),
+        ).json()
+
+        val id = created["mock"]!!.jsonObject["mockId"]!!.jsonPrimitive.content
+        val rule = mocksRepository.mocksOf(proxy).single()
+        assertTrue(created["message"]!!.jsonPrimitive.content.contains("Flocon Proxy"))
+        assertEquals(id, rule.id)
+        assertEquals(listOf(ProxyNetworkMockDomainModel("pixel", rule)), mocksRepository.observeEnabledProxyMocks().first())
+        assertTrue(mocksRepository.mocksOf(sample).isEmpty())
+
+        val listed = server.callTool(
+            "list_network_mocks",
+            mapOf("deviceId" to "pixel", "packageName" to PROXY_APP_PACKAGE_NAME),
+        ).json()
+        assertEquals(listOf(id), listed.mockIds())
+
+        server.callTool("update_network_mock", mapOf("mockId" to id, "enabled" to false)).json()
+        assertTrue(mocksRepository.observeEnabledProxyMocks().first().isEmpty())
     }
 
     @Test
@@ -343,6 +374,16 @@ private class FakeNetworkMocksRepository : NetworkMocksRepository {
     override suspend fun getMock(id: String): MockNetworkDomainModel? = mocks.value[id]?.second
 
     override suspend fun getAllEnabledMocks(deviceIdAndPackageName: DeviceIdAndPackageNameDomainModel): List<MockNetworkDomainModel> = mocksOf(deviceIdAndPackageName).filter { it.isEnabled }
+
+    override fun observeEnabledProxyMocks(): Flow<List<ProxyNetworkMockDomainModel>> = mocks.map { entries ->
+        entries.values.mapNotNull { (app, mock) ->
+            if (mock.isEnabled && (app == null || app.second == PROXY_APP_PACKAGE_NAME)) {
+                ProxyNetworkMockDomainModel(app?.first, mock)
+            } else {
+                null
+            }
+        }
+    }
 
     override suspend fun observeAll(deviceIdAndPackageName: DeviceIdAndPackageNameDomainModel): Flow<List<MockNetworkDomainModel>> = mocks.map { it.values.toList().of(deviceIdAndPackageName) }
 

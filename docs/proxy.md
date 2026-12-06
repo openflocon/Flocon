@@ -39,12 +39,22 @@ When adb sees the phone (USB, or adb over Wi-Fi), Flocon sets up `adb reverse` f
 - **Android phone seen by adb** (plugged with `adb reverse`, or on the Wi-Fi): its calls show up under the phone itself, as a **Proxy** app. With an app using the SDK on it, it is the same device: pick the app of the SDK or **Proxy** in the device selector. Without the SDK, the device is named after the phone (`samsung SM-S911B`).
 - **Other phones** (iPhone, Android without adb): a device named `Proxy <phone IP>`, in its own **Proxy** group of the device selector, with a router icon.
 
+## Mock proxied requests
+
+After the phone has sent a request through Flocon Proxy, select its **Proxy** app in Desktop. In **Network**, open **Mocks** to add a rule, or open a captured request and choose **Create Mock** to start with its method, URL, and response. The proxy applies enabled rules as you edit them and restores them on restart.
+
+A rule can match the HTTP method and the full URL, including its query string. Use JavaScript-compatible URL regex syntax. The proxy can return a status, body, and headers with an optional delay. An exception mock closes the connection, and the HTTP client decides which error to report. Matching calls appear with the **MOCK** tag.
+
+A rule scoped to the **Proxy** app applies to any app on that phone whose traffic goes through the proxy. The **Shared across apps & devices** option also applies it to other devices and SDK apps.
+
+To manage the same rules over MCP, use the [network mock tools](mcp-tools.md#mocks) with the phone's `deviceId` and `packageName: "flocon.proxy"`. You can also use `fromCallId` to create a mock from a proxied request.
+
 ## Limits
 
 - An app with the Flocon SDK keeps working with the proxy on: connections to your computer go through untouched.
 
 - Apps that pin their certificates refuse the proxy: their HTTPS calls fail.
-- Mocks and bad network simulation are not applied to proxied calls yet.
+- Bad network simulation and WebSocket message injection are unavailable for proxied calls.
 - Bodies above 2 MB are truncated.
 
 ## How it works
