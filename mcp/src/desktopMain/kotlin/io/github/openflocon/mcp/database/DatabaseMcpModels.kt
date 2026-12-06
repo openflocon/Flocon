@@ -45,6 +45,13 @@ internal data class DatabaseQueryMcpResult(
 )
 
 @Serializable
+internal data class DatabaseWriteMcpResult(
+    val databaseId: String,
+    val affectedCount: Int? = null,
+    val insertedId: Long? = null,
+)
+
+@Serializable
 internal data class DatabaseQueryLogsMcpResult(
     val databaseId: String,
     val databaseName: String,

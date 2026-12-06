@@ -3,7 +3,7 @@ package io.github.openflocon.mcp.database
 import io.github.openflocon.mcp.McpToolException
 
 /**
- * The SQL sent by the agents is executed in the mobile app database: only read only statements are accepted.
+ * Validates SQL passed to the read-only query_database tool.
  *
  * The Flocon clients (Android, iOS, JVM) only return rows for queries starting with SELECT, PRAGMA or EXPLAIN,
  * the others are executed as raw statements.
@@ -11,11 +11,7 @@ import io.github.openflocon.mcp.McpToolException
  * @throws McpToolException explaining why the query is refused
  */
 internal fun checkReadOnlySql(sql: String) {
-    val statements = sql.splitStatements()
-    if (statements.size != 1) {
-        throw McpToolException("Only one SQL statement can be executed at a time.")
-    }
-    val statement = statements.single()
+    val statement = sql.singleStatement()
 
     when (statement.firstWord().uppercase()) {
         SELECT, EXPLAIN -> Unit
@@ -24,6 +20,16 @@ internal fun checkReadOnlySql(sql: String) {
         else -> throw McpToolException("Only read only queries are allowed: $SELECT, $PRAGMA (without value) or $EXPLAIN.")
     }
 }
+
+internal fun checkWriteSql(sql: String) {
+    when (sql.singleStatement().firstWord().uppercase()) {
+        "INSERT", "UPDATE", "DELETE" -> Unit
+        else -> throw McpToolException("Only INSERT, UPDATE or DELETE statements are allowed.")
+    }
+}
+
+private fun String.singleStatement(): String = splitStatements().singleOrNull()
+    ?: throw McpToolException("Only one SQL statement can be executed at a time.")
 
 /**
  * `PRAGMA name = value` and `PRAGMA name(value)` modify the database, except for the pragmas taking a table / index as argument

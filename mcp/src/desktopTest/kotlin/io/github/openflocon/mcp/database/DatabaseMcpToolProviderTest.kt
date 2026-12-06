@@ -61,6 +61,12 @@ class DatabaseMcpToolProviderTest {
                 listOf("2", null),
                 listOf("3", "flo"),
             ),
+            "INSERT INTO users (name) VALUES ('Ada')" to DatabaseExecuteSqlResponseDomainModel.Insert(4),
+            "DELETE FROM users WHERE id = 4" to DatabaseExecuteSqlResponseDomainModel.UpdateDelete(1),
+            "UPDATE users SET name = 'flo; jr' WHERE id = 1" to DatabaseExecuteSqlResponseDomainModel.UpdateDelete(1),
+            "UPDATE users SET name = 'flo' WHERE id = 0" to DatabaseExecuteSqlResponseDomainModel.UpdateDelete(0),
+            "UPDATE users SET name = 'raw' WHERE id = 1" to DatabaseExecuteSqlResponseDomainModel.RawSuccess,
+            "UPDATE missing" to DatabaseExecuteSqlResponseDomainModel.Error(message = "no such table: missing", originalSql = ""),
             "SELECT * FROM unknown" to DatabaseExecuteSqlResponseDomainModel.Error(message = "no such table: unknown", originalSql = ""),
         ),
         logs = listOf(
@@ -95,14 +101,18 @@ class DatabaseMcpToolProviderTest {
     fun tearDown() = runBlocking { server.stop() }
 
     @Test
-    fun `all the tools are read only`() = runBlocking {
-        val tools = server.listTools()
+    fun `only execute_database_write is marked as a write tool`() = runBlocking {
+        val tools = server.listTools().associateBy { it.name }
+        val update = tools.getValue("execute_database_write").annotations
 
         assertEquals(
-            setOf("list_databases", "list_database_tables", "query_database", "list_database_query_logs"),
-            tools.map { it.name }.toSet(),
+            setOf("list_databases", "list_database_tables", "query_database", "execute_database_write", "list_database_query_logs"),
+            tools.keys,
         )
-        assertTrue(tools.all { it.annotations?.readOnlyHint == true })
+        assertTrue((tools - "execute_database_write").values.all { it.annotations?.readOnlyHint == true })
+        assertEquals(false, update?.readOnlyHint)
+        assertEquals(true, update?.destructiveHint)
+        assertEquals(false, update?.idempotentHint)
     }
 
     @Test
@@ -148,6 +158,81 @@ class DatabaseMcpToolProviderTest {
 
         assertEquals(true, result.isError)
         assertTrue(databaseRepository.executedQueries.isEmpty())
+    }
+
+    @Test
+    fun `execute_database_write returns the affected row count`() = runBlocking {
+        val sql = "UPDATE users SET name = 'flo; jr' WHERE id = 1"
+        val result = server.callTool(
+            "execute_database_write",
+            mapOf("databaseId" to "/data/databases/app.db", "sql" to sql),
+        ).json()
+
+        assertEquals("/data/databases/app.db", result["databaseId"]!!.jsonPrimitive.content)
+        assertEquals(1, result["affectedCount"]!!.jsonPrimitive.int)
+        assertEquals(listOf(sql), databaseRepository.executedQueries)
+    }
+
+    @Test
+    fun `execute_database_write returns the inserted row ID and deleted row count`() = runBlocking {
+        val databaseId = "/data/databases/app.db"
+        val insert = "INSERT INTO users (name) VALUES ('Ada')"
+        val delete = "DELETE FROM users WHERE id = 4"
+        val inserted = server.callTool("execute_database_write", mapOf("databaseId" to databaseId, "sql" to insert)).json()
+        val deleted = server.callTool("execute_database_write", mapOf("databaseId" to databaseId, "sql" to delete)).json()
+
+        assertEquals(4, inserted["insertedId"]!!.jsonPrimitive.int)
+        assertEquals(1, deleted["affectedCount"]!!.jsonPrimitive.int)
+        assertEquals(listOf(insert, delete), databaseRepository.executedQueries)
+    }
+
+    @Test
+    fun `execute_database_write distinguishes zero rows from an unavailable count`() = runBlocking {
+        val databaseId = "/data/databases/app.db"
+        val zero = server.callTool(
+            "execute_database_write",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE users SET name = 'flo' WHERE id = 0"),
+        ).json()
+        val unknown = server.callTool(
+            "execute_database_write",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE users SET name = 'raw' WHERE id = 1"),
+        ).json()
+
+        assertEquals(0, zero["affectedCount"]!!.jsonPrimitive.int)
+        assertEquals(null, unknown["affectedCount"])
+    }
+
+    @Test
+    fun `execute_database_write rejects reads schema changes and batches`() = runBlocking {
+        val rejected = listOf(
+            "DROP TABLE users",
+            "SELECT * FROM users",
+            "PRAGMA user_version = 1",
+            "UPDATE users SET name = 'flo'; DELETE FROM users",
+        )
+        for (sql in rejected) {
+            val result = server.callTool("execute_database_write", mapOf("databaseId" to "/data/databases/app.db", "sql" to sql))
+            assertEquals(true, result.isError)
+        }
+        assertTrue(databaseRepository.executedQueries.isEmpty())
+    }
+
+    @Test
+    fun `execute_database_write reports SQL errors and an unconfirmed outcome`() = runBlocking {
+        val databaseId = "/data/databases/app.db"
+        val sqlError = server.callTool(
+            "execute_database_write",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE missing SET name = 'flo'"),
+        )
+        val timeout = server.callTool(
+            "execute_database_write",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE users SET name = 'timeout'"),
+        )
+
+        assertEquals(true, sqlError.isError)
+        assertTrue(sqlError.text().contains("no such table: missing"))
+        assertEquals(true, timeout.isError)
+        assertTrue(timeout.text().contains("may have been applied"))
     }
 
     @Test

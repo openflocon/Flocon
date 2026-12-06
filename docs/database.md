@@ -350,6 +350,7 @@ Flocon can display all SQL queries executed by your app in real time. It is grea
 - `list_databases`: the SQLite databases of the app, with the `databaseId` used by the other tools.
 - `list_database_tables`: the tables of a database with their columns, types and primary keys.
 - `query_database`: run a **read-only** SQL query (`SELECT`, `PRAGMA` without a value, `EXPLAIN`).
+- `execute_database_write`: run one SQLite `INSERT`, `UPDATE` or `DELETE` statement. The SDK can report the inserted row ID or affected row count.
 - `list_database_query_logs`: the queries your app executed, newest first. Only available when the app logs its queries to Flocon (see [Query logging](#query-logging)).
 
 Example prompts: "Show me the `users` table of the app database and tell me why two rows have the same email.", "Which queries did the app run when I opened the profile screen?"
@@ -361,7 +362,6 @@ See the [MCP cookbook](mcp-cookbook.md) for full workflows.
 - Kotlin: SQL run from the desktop does not refresh your SQLDelight `Flow`s, and the web worker driver of SQLDelight is not supported.
 - Wasm: no SQLite files, only Room 3 with `WebWorkerSQLiteDriver`.
 - Swift and Flutter: queries are logged by hand, and transactions are not grouped.
-- The MCP tools only run read-only queries.
 - Row editing (row detail panel): only for a plain `SELECT` on one table (`*` or a list of columns, with optional `WHERE`, `ORDER BY` and `LIMIT`). Joins, aliases, expressions, sub queries and grouping make the result read-only, and so do views, tables without a primary key, and primary keys of decimal or blob type. The result must hold the whole primary key. Blob and untyped columns are read-only too.
 - Row editing: **Set NULL** writes `NULL` instead of an empty text. Only the changed columns are written, and an `INTEGER` or `REAL` column only takes a number.
 - Row editing: **Update** is refused if a text or integer value changed on the device since the query ran, or if the selected device or app changed. The update is not saved in the query history, and the query tab refreshes afterwards.
