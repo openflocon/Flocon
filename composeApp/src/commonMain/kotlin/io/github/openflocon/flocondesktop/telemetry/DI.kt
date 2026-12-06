@@ -18,4 +18,7 @@ val telemetryModule = module {
     singleOf(::DeviceConnectionTelemetry) {
         bind<MessagesReceiverRepository>()
     }
+    singleOf(::ProxyUsageTelemetry) {
+        bind<MessagesReceiverRepository>()
+    }
 }

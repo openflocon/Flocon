@@ -56,7 +56,7 @@ Only booleans, counts and fixed values, never a name or a configuration value. A
 
 ### `feature_used` and `setting_changed`
 
-`screen` takes the same values as `screen_viewed`: `NetworkMocks`, `NetworkBadQuality`, `NetworkDetail`, `Timeline`, `Settings`, `Database`, `Deeplinks`, `SharedPreferences`, `FeatureFlags`, `Files`, `AdbCommander`, `TopBar`.
+`screen` identifies where the action or setting belongs, for example `NetworkMocks`, `Timeline`, `Settings`, `TopBar` or `Proxy`.
 
 | `feature` | Screen | Notes |
 | --- | --- | --- |
@@ -71,6 +71,7 @@ Only booleans, counts and fixed values, never a name or a configuration value. A
 | `file_opened` | `Files` | Once per launch. Never the path |
 | `adb_command_sent` | `AdbCommander` | Once per launch. Never the command |
 | `screenshot_taken`, `video_recorded` | `TopBar` | Once per launch |
+| `proxy_used` | `Proxy` | First request captured by the proxy per launch after opt-in. Sends only the feature and screen. |
 | `help_opened` | the documentation page (`Network`, `Database`, `Timeline`... or `Setup`) | `source`: `top_bar`, `empty_state`, `empty_state_no_device` |
 
 | `setting` | Screen | `value` |
@@ -78,6 +79,7 @@ Only booleans, counts and fixed values, never a name or a configuration value. A
 | `timeline_view` | `Timeline` | `graph`, `list` |
 | `timeline_auto_scroll`, `timeline_screenshots`, `timeline_merge_plugins` | `Timeline` | `true`, `false` |
 | `mascot_enabled` | `Settings` | `true`, `false` |
+| `proxy_enabled` | `Proxy` | `true` when the setting is enabled, `false` when it is disabled |
 
 Every event also carries: Flocon version, OS name and architecture, the telemetry level, and the per-launch session id.
 

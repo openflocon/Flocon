@@ -133,6 +133,7 @@ class TelemetryUsageTest {
                 "adb_command_sent" to "AdbCommander",
                 "screenshot_taken" to "TopBar",
                 "video_recorded" to "TopBar",
+                "proxy_used" to "Proxy",
             ),
             once,
         )

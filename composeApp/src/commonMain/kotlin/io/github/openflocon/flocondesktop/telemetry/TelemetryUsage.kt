@@ -11,6 +11,7 @@ enum class TelemetryScreen(val wireName: String) {
     NetworkDetail("NetworkDetail"),
     Timeline("Timeline"),
     Settings("Settings"),
+    Proxy("Proxy"),
 
     // menu screens (same names as their menu id) that host a core action
     Database("Database"),
@@ -59,6 +60,7 @@ enum class TelemetryFeature(
     AdbCommandSent("adb_command_sent", TelemetryScreen.AdbCommander, oncePerLaunch = true),
     ScreenshotTaken("screenshot_taken", TelemetryScreen.TopBar, oncePerLaunch = true),
     VideoRecorded("video_recorded", TelemetryScreen.TopBar, oncePerLaunch = true),
+    ProxyUsed("proxy_used", TelemetryScreen.Proxy, oncePerLaunch = true),
 
     /** Its `screen` is the documentation page, set by the caller (see `featureUsed(screen = ...)`). */
     HelpOpened("help_opened", TelemetryScreen.Settings),
@@ -71,4 +73,5 @@ enum class TelemetrySetting(val wireName: String, val screen: TelemetryScreen) {
     TimelineScreenshots("timeline_screenshots", TelemetryScreen.Timeline),
     TimelineMergePlugins("timeline_merge_plugins", TelemetryScreen.Timeline),
     MascotEnabled("mascot_enabled", TelemetryScreen.Settings),
+    ProxyEnabled("proxy_enabled", TelemetryScreen.Proxy),
 }
