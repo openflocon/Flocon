@@ -127,6 +127,10 @@ class ProxyManager(
                 ),
             )
                 .redirectError(ProcessBuilder.Redirect.appendTo(File(dataDir, "flocon-proxy.log")))
+                .apply {
+                    // the proxy calls the real servers: behind a company proxy that inspects TLS, it must trust its CA too
+                    ProxyRuntime.extraCaBundle(File(dataDir, "proxy-ca"))?.let { environment()["NODE_EXTRA_CA_CERTS"] = it.absolutePath }
+                }
                 .start()
         } catch (t: Throwable) {
             Logger.e(t) { "Cannot start flocon-proxy" }

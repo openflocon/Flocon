@@ -133,7 +133,8 @@ The email is saved as typed, but without trimming: the input had a trailing spac
 
 **Tips**
 
-- Only read-only SQL runs (`SELECT`, `PRAGMA`, `EXPLAIN`). Always keep a `LIMIT`: the app sends all the rows.
+- `query_database` runs read-only SQL (`SELECT`, `PRAGMA`, `EXPLAIN`). Add a `LIMIT` to large queries because the app sends all the rows.
+- To change a row, call `execute_database_write` with that `databaseId` and an SQL statement such as `UPDATE users SET email = 'ada@example.com' WHERE id = 3`. To delete a row, use `DELETE FROM users WHERE id = 3`. Read the table again with `query_database` to verify the change.
 - Preferences work the same way: `list_shared_preferences`, then `get_shared_preference_values` with `sharedPreferenceId` and an optional `text` filter.
 - Query logs show transactions: pass a `transactionId` from a previous result to see only one.
 

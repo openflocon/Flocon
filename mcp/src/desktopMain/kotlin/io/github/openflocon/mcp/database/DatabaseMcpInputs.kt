@@ -50,6 +50,18 @@ internal data class QueryDatabaseInput(
 ) : McpTargetArguments
 
 @Serializable
+internal data class ExecuteDatabaseWriteInput(
+    @McpDescription(DATABASE_ID_DESCRIPTION)
+    val databaseId: String,
+    @McpDescription("One SQLite INSERT, UPDATE or DELETE statement, e.g. UPDATE users SET name = 'Ada' WHERE id = 3.")
+    val sql: String,
+    @McpDescription(DEVICE_ID_DESCRIPTION)
+    override val deviceId: String? = null,
+    @McpDescription(PACKAGE_NAME_DESCRIPTION)
+    override val packageName: String? = null,
+) : McpTargetArguments
+
+@Serializable
 internal data class ListDatabaseQueryLogsInput(
     @McpDescription(DATABASE_ID_DESCRIPTION)
     val databaseId: String,

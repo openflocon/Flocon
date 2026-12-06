@@ -5,7 +5,7 @@ description: Every tool of the Flocon MCP server, grouped by area, with what it 
 
 # 🧰 MCP Tools Reference
 
-The Flocon MCP server exposes **57 tools**. This page lists all of them, by area. For the setup of your agent, see [Overview & Setup](mcp.md). For tools chained together on real problems, see the [Cookbook](mcp-cookbook.md).
+The Flocon MCP server exposes **58 tools**. This page lists all of them, by area. For the setup of your agent, see [Overview & Setup](mcp.md). For tools chained together on real problems, see the [Cookbook](mcp-cookbook.md).
 
 Your agent discovers the tools and their parameters by itself (the server describes each one), so you rarely need this page to *use* them. It is useful to know what an agent can and cannot do, and to write precise prompts.
 
@@ -253,7 +253,7 @@ Deletes a config. If it was active, the simulation is turned off.
 
 ## Database
 
-The app must be connected to Flocon. Only read-only SQL runs. See [Database](database.md).
+The app must be connected to Flocon. See [Database](database.md).
 
 ### `list_databases`
 
@@ -283,6 +283,17 @@ Runs a read-only SQL query (`SELECT`, `PRAGMA` without value, `EXPLAIN`) and ret
 | `sql` | string | ✅ | SQLite query, e.g. `SELECT * FROM users WHERE id = 3`. |
 | `maxRows` | integer | | 1 to 1000. Default 100. |
 | `maxCellChars` | integer | | Longer values are truncated. 10 to 100000. Default 1000. |
+
+### `execute_database_write`
+
+:material-pencil: **Side effect: app data (destructive)** · **Targets: device / app**
+
+Runs one SQLite `INSERT`, `UPDATE` or `DELETE` statement. Use a `WHERE` clause with `UPDATE` or `DELETE` to target specific rows. The result includes `insertedId` for an insert or `affectedCount` for an update or deletion when the SDK provides it. If the app does not confirm the write, check the database before retrying.
+
+| Parameter | Type | Req. | Description |
+|---|---|:---:|---|
+| `databaseId` | string | ✅ | Id from `list_databases`. |
+| `sql` | string | ✅ | SQLite write, e.g. `DELETE FROM users WHERE id = 3`. |
 
 ### `list_database_query_logs`
 
@@ -757,7 +768,7 @@ Opens the Flocon documents folder (screenshots, screen recordings, exports) in t
 
 ## Coverage check
 
-Tools registered in the server code (`mcp`, one `addTypedTool`, `addTypedToolWithResult` or `addLoggedTool` call each) against tools documented on this page: **57 in code, 57 documented, none missing**.
+Tools registered in the server code (`mcp`, one `addTypedTool`, `addTypedToolWithResult` or `addLoggedTool` call each) against tools documented on this page: **58 in code, 58 documented, none missing**.
 
 | Area | Tools |
 |---|---|
@@ -765,7 +776,7 @@ Tools registered in the server code (`mcp`, one `addTypedTool`, `addTypedToolWit
 | Network (3) | `list_network_calls`, `get_network_call`, `search_network_calls` |
 | Mocks (7) | `list_network_mocks`, `get_network_mock`, `create_network_mock`, `update_network_mock`, `delete_network_mock`, `list_websocket_clients`, `send_websocket_message` |
 | Bad network (5) | `list_bad_network_configs`, `create_bad_network_config`, `update_bad_network_config`, `set_active_bad_network_config`, `delete_bad_network_config` |
-| Database (4) | `list_databases`, `list_database_tables`, `query_database`, `list_database_query_logs` |
+| Database (5) | `list_databases`, `list_database_tables`, `query_database`, `execute_database_write`, `list_database_query_logs` |
 | Preferences (3) | `list_shared_preferences`, `get_shared_preference_values`, `set_shared_preference_value` |
 | Files (3) | `list_file_roots`, `list_files`, `read_file` |
 | Images (1) | `list_images` |
@@ -781,4 +792,4 @@ Tools registered in the server code (`mcp`, one `addTypedTool`, `addTypedToolWit
 | Device control (3) | `take_screenshot`, `start_screen_recording`, `stop_screen_recording` |
 | Desktop (5) | `flocon_navigate_into_desktop_app`, `take_flocon_desktop_screenshot`, `get_server_ports`, `set_server_ports`, `open_flocon_folder` |
 
-Total: 1 + 3 + 7 + 5 + 4 + 3 + 3 + 1 + 3 + 2 + 2 + 2 + 3 + 2 + 2 + 5 + 1 + 3 + 5 = **57**.
+Total: 1 + 3 + 7 + 5 + 5 + 3 + 3 + 1 + 3 + 2 + 2 + 2 + 3 + 2 + 2 + 5 + 1 + 3 + 5 = **58**.
