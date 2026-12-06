@@ -21,9 +21,10 @@ internal fun checkReadOnlySql(sql: String) {
     }
 }
 
-internal fun checkUpdateSql(sql: String) {
-    if (!sql.singleStatement().firstWord().equals("UPDATE", ignoreCase = true)) {
-        throw McpToolException("Only an UPDATE statement is allowed.")
+internal fun checkWriteSql(sql: String) {
+    when (sql.singleStatement().firstWord().uppercase()) {
+        "INSERT", "UPDATE", "DELETE" -> Unit
+        else -> throw McpToolException("Only INSERT, UPDATE or DELETE statements are allowed.")
     }
 }
 

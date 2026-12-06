@@ -284,16 +284,16 @@ Runs a read-only SQL query (`SELECT`, `PRAGMA` without value, `EXPLAIN`) and ret
 | `maxRows` | integer | | 1 to 1000. Default 100. |
 | `maxCellChars` | integer | | Longer values are truncated. 10 to 100000. Default 1000. |
 
-### `update_database`
+### `execute_database_write`
 
 :material-pencil: **Side effect: app data (destructive)** · **Targets: device / app**
 
-Runs one SQLite `UPDATE` statement. Use a `WHERE` clause to target specific rows. The result includes `affectedCount` when the SDK provides it. If the app does not confirm the update, check the database before retrying.
+Runs one SQLite `INSERT`, `UPDATE` or `DELETE` statement. Use a `WHERE` clause with `UPDATE` or `DELETE` to target specific rows. The result includes `insertedId` for an insert or `affectedCount` for an update or deletion when the SDK provides it. If the app does not confirm the write, check the database before retrying.
 
 | Parameter | Type | Req. | Description |
 |---|---|:---:|---|
 | `databaseId` | string | ✅ | Id from `list_databases`. |
-| `sql` | string | ✅ | SQLite update, e.g. `UPDATE users SET name = 'Ada' WHERE id = 3`. |
+| `sql` | string | ✅ | SQLite write, e.g. `DELETE FROM users WHERE id = 3`. |
 
 ### `list_database_query_logs`
 
@@ -776,7 +776,7 @@ Tools registered in the server code (`mcp`, one `addTypedTool`, `addTypedToolWit
 | Network (3) | `list_network_calls`, `get_network_call`, `search_network_calls` |
 | Mocks (7) | `list_network_mocks`, `get_network_mock`, `create_network_mock`, `update_network_mock`, `delete_network_mock`, `list_websocket_clients`, `send_websocket_message` |
 | Bad network (5) | `list_bad_network_configs`, `create_bad_network_config`, `update_bad_network_config`, `set_active_bad_network_config`, `delete_bad_network_config` |
-| Database (5) | `list_databases`, `list_database_tables`, `query_database`, `update_database`, `list_database_query_logs` |
+| Database (5) | `list_databases`, `list_database_tables`, `query_database`, `execute_database_write`, `list_database_query_logs` |
 | Preferences (3) | `list_shared_preferences`, `get_shared_preference_values`, `set_shared_preference_value` |
 | Files (3) | `list_file_roots`, `list_files`, `read_file` |
 | Images (1) | `list_images` |

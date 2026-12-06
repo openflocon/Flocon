@@ -350,7 +350,7 @@ Flocon can display all SQL queries executed by your app in real time. It is grea
 - `list_databases`: the SQLite databases of the app, with the `databaseId` used by the other tools.
 - `list_database_tables`: the tables of a database with their columns, types and primary keys.
 - `query_database`: run a **read-only** SQL query (`SELECT`, `PRAGMA` without a value, `EXPLAIN`).
-- `update_database`: run one SQLite `UPDATE` statement and get the affected row count when the SDK provides it.
+- `execute_database_write`: run one SQLite `INSERT`, `UPDATE` or `DELETE` statement. The SDK can report the inserted row ID or affected row count.
 - `list_database_query_logs`: the queries your app executed, newest first. Only available when the app logs its queries to Flocon (see [Query logging](#query-logging)).
 
 Example prompts: "Show me the `users` table of the app database and tell me why two rows have the same email.", "Which queries did the app run when I opened the profile screen?"

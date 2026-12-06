@@ -30,7 +30,7 @@ Full documentation: **[openflocon.github.io/Flocon](https://openflocon.github.io
 
 ## Your AI agent can see your app
 
-Flocon Desktop runs an MCP server (`http://localhost:9042/mcp`). Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot, Android Studio and more can read the network calls, timeline, databases, preferences and crashes of your running app, then update SQLite rows, mock calls, simulate a bad network, open deeplinks and take screenshots.
+Flocon Desktop runs an MCP server (`http://localhost:9042/mcp`). Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot, Android Studio and more can read the network calls, timeline, databases, preferences and crashes of your running app, then edit SQLite data, mock calls, simulate a bad network, open deeplinks and take screenshots.
 
 ![An AI agent finds a failing checkout call through the Flocon MCP server and opens it in the Flocon timeline](docs/assets/screenshots/mcp-session.jpg)
 

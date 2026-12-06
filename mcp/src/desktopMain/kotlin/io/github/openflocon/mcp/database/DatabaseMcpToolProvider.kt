@@ -54,12 +54,13 @@ internal class DatabaseMcpToolProvider(
         )
 
         server.addTypedTool(
-            name = "update_database",
-            title = "Update database",
-            description = "Executes one SQLite UPDATE statement on a database of the connected mobile app. " +
-                "Use a WHERE clause to target specific rows. Returns the affected row count when the app provides it.",
+            name = "execute_database_write",
+            title = "Execute database write",
+            description = "Executes one SQLite INSERT, UPDATE or DELETE statement on a database of the connected mobile app. " +
+                "Use a WHERE clause with UPDATE or DELETE to target specific rows. Returns the inserted row ID " +
+                "or affected row count when the app provides it.",
             annotations = writeToolAnnotations(destructive = true, idempotent = false),
-            handler = ::updateDatabase,
+            handler = ::executeDatabaseWrite,
         )
 
         server.addTypedTool(
@@ -127,21 +128,30 @@ internal class DatabaseMcpToolProvider(
         )
     }
 
-    private suspend fun updateDatabase(input: UpdateDatabaseInput): DatabaseUpdateMcpResult {
-        checkUpdateSql(input.sql)
+    private suspend fun executeDatabaseWrite(input: ExecuteDatabaseWriteInput): DatabaseWriteMcpResult {
+        checkWriteSql(input.sql)
         val target = targetResolver.resolve(input)
         val response = executeStatement(
             target = target,
             databaseId = input.databaseId,
             sql = input.sql,
-            noResponseMessage = "The app did not confirm the update. It may have been applied. Check the database before retrying.",
+            noResponseMessage = "The app did not confirm the write. It may have been applied. Check the database before retrying.",
         )
-        val affectedCount = when (response) {
-            is DatabaseExecuteSqlResponseDomainModel.UpdateDelete -> response.affectedCount
-            DatabaseExecuteSqlResponseDomainModel.RawSuccess -> null
+        return when (response) {
+            is DatabaseExecuteSqlResponseDomainModel.Insert -> DatabaseWriteMcpResult(
+                databaseId = input.databaseId,
+                insertedId = response.insertedId,
+            )
+
+            is DatabaseExecuteSqlResponseDomainModel.UpdateDelete -> DatabaseWriteMcpResult(
+                databaseId = input.databaseId,
+                affectedCount = response.affectedCount,
+            )
+
+            DatabaseExecuteSqlResponseDomainModel.RawSuccess -> DatabaseWriteMcpResult(databaseId = input.databaseId)
+
             else -> throw McpToolException("Unexpected response from the app. Check the database before retrying.")
         }
-        return DatabaseUpdateMcpResult(databaseId = input.databaseId, affectedCount = affectedCount)
     }
 
     private suspend fun listQueryLogs(input: ListDatabaseQueryLogsInput): DatabaseQueryLogsMcpResult {
