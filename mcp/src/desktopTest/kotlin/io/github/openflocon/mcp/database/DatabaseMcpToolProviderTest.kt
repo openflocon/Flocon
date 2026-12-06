@@ -61,6 +61,10 @@ class DatabaseMcpToolProviderTest {
                 listOf("2", null),
                 listOf("3", "flo"),
             ),
+            "UPDATE users SET name = 'flo; jr' WHERE id = 1" to DatabaseExecuteSqlResponseDomainModel.UpdateDelete(1),
+            "UPDATE users SET name = 'flo' WHERE id = 0" to DatabaseExecuteSqlResponseDomainModel.UpdateDelete(0),
+            "UPDATE users SET name = 'raw' WHERE id = 1" to DatabaseExecuteSqlResponseDomainModel.RawSuccess,
+            "UPDATE missing" to DatabaseExecuteSqlResponseDomainModel.Error(message = "no such table: missing", originalSql = ""),
             "SELECT * FROM unknown" to DatabaseExecuteSqlResponseDomainModel.Error(message = "no such table: unknown", originalSql = ""),
         ),
         logs = listOf(
@@ -95,14 +99,18 @@ class DatabaseMcpToolProviderTest {
     fun tearDown() = runBlocking { server.stop() }
 
     @Test
-    fun `all the tools are read only`() = runBlocking {
-        val tools = server.listTools()
+    fun `only update_database is marked as a write tool`() = runBlocking {
+        val tools = server.listTools().associateBy { it.name }
+        val update = tools.getValue("update_database").annotations
 
         assertEquals(
-            setOf("list_databases", "list_database_tables", "query_database", "list_database_query_logs"),
-            tools.map { it.name }.toSet(),
+            setOf("list_databases", "list_database_tables", "query_database", "update_database", "list_database_query_logs"),
+            tools.keys,
         )
-        assertTrue(tools.all { it.annotations?.readOnlyHint == true })
+        assertTrue((tools - "update_database").values.all { it.annotations?.readOnlyHint == true })
+        assertEquals(false, update?.readOnlyHint)
+        assertEquals(true, update?.destructiveHint)
+        assertEquals(false, update?.idempotentHint)
     }
 
     @Test
@@ -148,6 +156,67 @@ class DatabaseMcpToolProviderTest {
 
         assertEquals(true, result.isError)
         assertTrue(databaseRepository.executedQueries.isEmpty())
+    }
+
+    @Test
+    fun `update_database returns the affected row count`() = runBlocking {
+        val sql = "UPDATE users SET name = 'flo; jr' WHERE id = 1"
+        val result = server.callTool(
+            "update_database",
+            mapOf("databaseId" to "/data/databases/app.db", "sql" to sql),
+        ).json()
+
+        assertEquals("/data/databases/app.db", result["databaseId"]!!.jsonPrimitive.content)
+        assertEquals(1, result["affectedCount"]!!.jsonPrimitive.int)
+        assertEquals(listOf(sql), databaseRepository.executedQueries)
+    }
+
+    @Test
+    fun `update_database distinguishes zero rows from an unavailable count`() = runBlocking {
+        val databaseId = "/data/databases/app.db"
+        val zero = server.callTool(
+            "update_database",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE users SET name = 'flo' WHERE id = 0"),
+        ).json()
+        val unknown = server.callTool(
+            "update_database",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE users SET name = 'raw' WHERE id = 1"),
+        ).json()
+
+        assertEquals(0, zero["affectedCount"]!!.jsonPrimitive.int)
+        assertEquals(null, unknown["affectedCount"])
+    }
+
+    @Test
+    fun `update_database sends only a single UPDATE statement`() = runBlocking {
+        val rejected = listOf(
+            "DELETE FROM users",
+            "SELECT * FROM users",
+            "UPDATE users SET name = 'flo'; DELETE FROM users",
+        )
+        for (sql in rejected) {
+            val result = server.callTool("update_database", mapOf("databaseId" to "/data/databases/app.db", "sql" to sql))
+            assertEquals(true, result.isError)
+        }
+        assertTrue(databaseRepository.executedQueries.isEmpty())
+    }
+
+    @Test
+    fun `update_database reports SQL errors and an unconfirmed outcome`() = runBlocking {
+        val databaseId = "/data/databases/app.db"
+        val sqlError = server.callTool(
+            "update_database",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE missing SET name = 'flo'"),
+        )
+        val timeout = server.callTool(
+            "update_database",
+            mapOf("databaseId" to databaseId, "sql" to "UPDATE users SET name = 'timeout'"),
+        )
+
+        assertEquals(true, sqlError.isError)
+        assertTrue(sqlError.text().contains("no such table: missing"))
+        assertEquals(true, timeout.isError)
+        assertTrue(timeout.text().contains("may have been applied"))
     }
 
     @Test

@@ -11,6 +11,7 @@ import io.github.openflocon.mcp.McpToolProvider
 import io.github.openflocon.mcp.McpToolServer
 import io.github.openflocon.mcp.addTypedTool
 import io.github.openflocon.mcp.readOnlyToolAnnotations
+import io.github.openflocon.mcp.writeToolAnnotations
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -50,6 +51,15 @@ internal class DatabaseMcpToolProvider(
                 "The app must be connected to Flocon.",
             annotations = readOnlyToolAnnotations,
             handler = ::queryDatabase,
+        )
+
+        server.addTypedTool(
+            name = "update_database",
+            title = "Update database",
+            description = "Executes one SQLite UPDATE statement on a database of the connected mobile app. " +
+                "Use a WHERE clause to target specific rows. Returns the affected row count when the app provides it.",
+            annotations = writeToolAnnotations(destructive = true, idempotent = false),
+            handler = ::updateDatabase,
         )
 
         server.addTypedTool(
@@ -117,6 +127,23 @@ internal class DatabaseMcpToolProvider(
         )
     }
 
+    private suspend fun updateDatabase(input: UpdateDatabaseInput): DatabaseUpdateMcpResult {
+        checkUpdateSql(input.sql)
+        val target = targetResolver.resolve(input)
+        val response = executeStatement(
+            target = target,
+            databaseId = input.databaseId,
+            sql = input.sql,
+            noResponseMessage = "The app did not confirm the update. It may have been applied. Check the database before retrying.",
+        )
+        val affectedCount = when (response) {
+            is DatabaseExecuteSqlResponseDomainModel.UpdateDelete -> response.affectedCount
+            DatabaseExecuteSqlResponseDomainModel.RawSuccess -> null
+            else -> throw McpToolException("Unexpected response from the app. Check the database before retrying.")
+        }
+        return DatabaseUpdateMcpResult(databaseId = input.databaseId, affectedCount = affectedCount)
+    }
+
     private suspend fun listQueryLogs(input: ListDatabaseQueryLogsInput): DatabaseQueryLogsMcpResult {
         val target = targetResolver.resolve(input)
         val databaseId = input.databaseId
@@ -167,29 +194,33 @@ internal class DatabaseMcpToolProvider(
         target: DeviceIdAndPackageNameDomainModel,
         databaseId: String,
         sql: String,
-    ): DatabaseExecuteSqlResponseDomainModel.Select {
+    ): DatabaseExecuteSqlResponseDomainModel.Select = executeStatement(
+        target = target,
+        databaseId = databaseId,
+        sql = sql,
+        noResponseMessage = "The app did not answer: check that it is running and connected to Flocon, " +
+            "and that '$databaseId' is a valid databaseId (see list_databases).",
+    ) as? DatabaseExecuteSqlResponseDomainModel.Select
+        ?: DatabaseExecuteSqlResponseDomainModel.Select(columns = emptyList(), values = emptyList())
+
+    private suspend fun executeStatement(
+        target: DeviceIdAndPackageNameDomainModel,
+        databaseId: String,
+        sql: String,
+        noResponseMessage: String,
+    ): DatabaseExecuteSqlResponseDomainModel {
         val response = databaseRepository.executeQuery(
             deviceIdAndPackageName = target,
             databaseId = databaseId,
             query = sql,
         ).fold(
-            doOnFailure = {
-                throw McpToolException(
-                    "The app did not answer: check that it is running and connected to Flocon, " +
-                        "and that '$databaseId' is a valid databaseId (see list_databases).",
-                )
-            },
+            doOnFailure = { throw McpToolException(noResponseMessage) },
             doOnSuccess = { it },
         )
-
-        return when (response) {
-            is DatabaseExecuteSqlResponseDomainModel.Select -> response
-
-            is DatabaseExecuteSqlResponseDomainModel.Error -> throw McpToolException("SQL error: ${response.message}")
-
-            // only read only queries are sent, they return rows
-            else -> DatabaseExecuteSqlResponseDomainModel.Select(columns = emptyList(), values = emptyList())
+        if (response is DatabaseExecuteSqlResponseDomainModel.Error) {
+            throw McpToolException("SQL error: ${response.message}")
         }
+        return response
     }
 
     private companion object {

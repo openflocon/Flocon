@@ -45,6 +45,12 @@ internal data class DatabaseQueryMcpResult(
 )
 
 @Serializable
+internal data class DatabaseUpdateMcpResult(
+    val databaseId: String,
+    val affectedCount: Int?,
+)
+
+@Serializable
 internal data class DatabaseQueryLogsMcpResult(
     val databaseId: String,
     val databaseName: String,

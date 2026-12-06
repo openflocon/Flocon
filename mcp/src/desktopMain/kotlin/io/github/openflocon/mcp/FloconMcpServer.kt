@@ -119,7 +119,8 @@ class FloconMcpServer(
               elements and announcements, get_accessibility_state tells if a screen reader is running (use it when the list is empty),
               clear_accessibility_events resets the list.
             - Databases of the app: list_databases gives the databaseId, list_database_tables the schema,
-              query_database runs read only SQL queries (add a LIMIT), list_database_query_logs the queries run by the app.
+              query_database runs read-only SQL queries (add a LIMIT), and list_database_query_logs shows the queries run by the app.
+              update_database runs one UPDATE statement. Use a WHERE clause to target specific rows and report what changed.
             - Deeplinks: list_deeplinks gives the deeplinks declared by the app with their parameters, list_deeplink_history those opened from Flocon,
               open_deeplink opens a deeplink on the device (this one acts on the device, the other ones are read only).
             - SharedPreferences of the app: list_shared_preferences gives the sharedPreferenceId,
