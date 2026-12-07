@@ -225,7 +225,7 @@ Flocon Desktop must be running: the MCP server starts with it. Declare it in you
 
 **It can act**:
 
-- **On app behavior**: create and edit [network mocks](mocking.md), simulate a [bad network](bad-quality.md), inject a WebSocket message, edit the value of an existing preference key, and insert, update or delete rows in a [SQLite database](database.md#with-ai-agents-mcp).
+- **On app behavior**: create and edit [network mocks](mocking.md), override [feature flags](featureflags.md#overrides), simulate a [bad network](bad-quality.md), inject a WebSocket message, edit the value of an existing preference key, and insert, update or delete rows in a [SQLite database](database.md#with-ai-agents-mcp).
 - **On the device**: open a [deeplink](deeplink.md), take a screenshot, record the screen, move the accessibility focus.
 - **On Flocon Desktop**: show a zone of the timeline or a screen in the window, change the server ports.
 
@@ -234,7 +234,7 @@ All the tools are listed in the [Tools Reference](mcp-tools.md), and real workfl
 !!! info "Local only"
     The MCP server listens on `127.0.0.1` only: it is not reachable from your local network. It has no authentication, so any program running on your computer can call it while Flocon Desktop is open.
 
-    Captured network calls, files, analytics events, feature flags and crashes are read-only. `set_shared_preference_value` edits an existing preference key. `execute_database_write` writes to the app database and `query_database` runs read-only SQL.
+    Captured network calls, files, analytics events and crashes are read-only. Feature flags are read-only except their overrides (`set_feature_flag_override`, `clear_feature_flag_override`). `set_shared_preference_value` edits an existing preference key. `execute_database_write` writes to the app database and `query_database` runs read-only SQL.
 
     Every tool is flagged read-only or not in the [Tools Reference](mcp-tools.md#legend), and agents are told to name what they changed (mocks left enabled, active bad network config...). Flocon only counts, anonymously, which tool is called and the kind of client: see [Telemetry](telemetry.md).
 
@@ -283,7 +283,7 @@ You can browse the tools with the [MCP Inspector](https://github.com/modelcontex
 npx @modelcontextprotocol/inspector
 ```
 
-Then connect to `http://localhost:9042/mcp` with the **Streamable HTTP** transport. The **Tools** tab lists the 58 tools and lets you call them by hand.
+Then connect to `http://localhost:9042/mcp` with the **Streamable HTTP** transport. The **Tools** tab lists the 60 tools and lets you call them by hand.
 
 ## Port 9042
 
