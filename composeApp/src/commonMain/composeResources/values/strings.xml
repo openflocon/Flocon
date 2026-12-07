@@ -261,6 +261,17 @@
     <string name="feature_flag_payload">Payload</string>
     <string name="feature_flag_no_payload">No payload</string>
     <string name="feature_flag_copy_payload">Copy payload</string>
+    <string name="feature_flag_overridden">Override</string>
+    <string name="feature_flag_not_published">Not published</string>
+    <string name="feature_flag_not_published_description">The app doesn't publish this flag anymore. Its override is still stored on the device: reset it to remove it.</string>
+    <string name="feature_flag_served_value">Served value</string>
+    <string name="feature_flag_served_value_description">The value served by the provider, before the override.</string>
+    <string name="feature_flag_override_title">Override</string>
+    <string name="feature_flag_override_description">The device stores the override and applies it, even after a restart with Flocon closed. The payload is sent as typed (empty = no payload).</string>
+    <string name="feature_flag_override_active">ACTIVE</string>
+    <string name="feature_flag_override_payload">Payload (raw)</string>
+    <string name="feature_flag_override_apply">Apply</string>
+    <string name="feature_flag_override_reset">Reset</string>
     <string name="accessibility_filter">Filter by text</string>
     <string name="accessibility_clear">Clear the events</string>
     <string name="accessibility_focus_previous">Previous element</string>

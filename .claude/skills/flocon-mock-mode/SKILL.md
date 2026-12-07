@@ -29,7 +29,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 - The MCP server listens on the usual port **9042**: close the real Flocon Desktop first, or the mock one can't start its MCP server and your MCP calls reach the real app.
 - Settings (theme, app scale, hidden menus, columns…) are the user's real settings, shared with the normal app.
 - Commands sent by the desktop to the device (network mocks, bad network, toggling a flag, dashboard clicks, TalkBack, focus next/previous…) are accepted and ignored.
-- Requests the desktop expects an answer to are answered from the scenario data by `MockDeviceResponder`: the database (list of databases, `sqlite_master`, `PRAGMA table_info`, `SELECT cols|*|COUNT(*) FROM t [WHERE c = v] [LIMIT n OFFSET m]`; any other SQL is an error), the files (roots, listing, delete, download of the `content`) and the preferences (read, set, remove; kept in memory). Edits last until the app closes.
+- Requests the desktop expects an answer to are answered from the scenario data by `MockDeviceResponder`: the database (list of databases, `sqlite_master`, `PRAGMA table_info`, `SELECT cols|*|COUNT(*) FROM t [WHERE c = v] [LIMIT n OFFSET m]`; any other SQL is an error), the files (roots, listing, delete, download of the `content`), the preferences (read, set, remove; kept in memory) and the feature flag overrides (`setup_overrides` registers the flags again with the overrides and the served value). Edits last until the app closes.
 - Images load from their url: use hosts that are reachable (`images.unsplash.com`), `picsum.photos` is flaky.
 
 ## Scenarios
@@ -45,6 +45,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 | `doc-crashreporter` | Crashes with stack traces |
 | `doc-analytics` | Analytics events in two tables |
 | `doc-featureflags` | Feature flags from two providers |
+| `featureflag-overrides` | Amplitude flags of an SDK that supports overrides: Apply / Reset in the flag detail (or the MCP) and the app registers the flags again with the override and the served value |
 | `doc-deeplinks` | Deeplinks only: a link with a variable, a link with fields, plain links, three shared variables |
 | `doc-database` | `app_database` (users, products, orders, order_items), `cache.db`, query logs with a transaction |
 | `doc-files` | `files`, `caches`, `databases`, `shared_prefs` roots; `files` has logs, images, exports, backups and avatars folders (json, db, txt, log, jpg, png, webp, pdf) |

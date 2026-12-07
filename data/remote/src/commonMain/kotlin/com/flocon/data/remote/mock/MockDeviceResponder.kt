@@ -4,6 +4,10 @@ import com.flocon.data.remote.database.models.DatabaseExecuteSqlResponseDataMode
 import com.flocon.data.remote.database.models.DatabaseOutgoingQueryMessage
 import com.flocon.data.remote.database.models.DeviceDataBaseDataModel
 import com.flocon.data.remote.database.models.QueryResultReceivedDataModel
+import com.flocon.data.remote.featureflags.model.FeatureFlagDataModel
+import com.flocon.data.remote.featureflags.model.FeatureFlagOverridesDataModel
+import com.flocon.data.remote.featureflags.model.FeatureFlagServedDataModel
+import com.flocon.data.remote.featureflags.model.FeatureFlagsDataModel
 import com.flocon.data.remote.files.models.FromDeviceFilesDataModel
 import com.flocon.data.remote.files.models.FromDeviceFilesResultDataModel
 import com.flocon.data.remote.files.models.FromDeviceFilesRootsDataModel
@@ -20,6 +24,7 @@ import com.flocon.data.remote.sharedpreference.models.ToDeviceEditSharedPreferen
 import com.flocon.data.remote.sharedpreference.models.ToDeviceGetSharedPreferenceValueMessage
 import com.flocon.data.remote.sharedpreference.models.ToDeviceRemoveSharedPreferenceValueMessage
 import io.github.openflocon.domain.Protocol
+import io.github.openflocon.domain.featureflags.models.FeatureFlagStateDomainModel
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -38,6 +43,7 @@ internal sealed interface MockReply {
 /**
  * Answers, for one mocked device, the requests the desktop sends and expects an answer to:
  * the databases (SQL queries), the files, the preferences. The answers come from the data of the scenario.
+ * The feature flag overrides are applied like the SDK does: the flags are registered again with the override and the served value.
  * The other commands (network mocks, dashboard clicks, TalkBack...) are ignored.
  */
 internal class MockDeviceResponder(
@@ -60,6 +66,9 @@ internal class MockDeviceResponder(
         )
     }
 
+    /** The last flags registered by the app, per provider: the served values. */
+    private val featureFlags = device.events.filterIsInstance<MockEvent.FeatureFlags>().associateBy { it.provider }
+
     private val preferences = device.events.filterIsInstance<MockEvent.SharedPreferences>().flatMap { it.preferences }
         .associate { it.name to it.rows.toMutableList() }
 
@@ -73,12 +82,50 @@ internal class MockDeviceResponder(
             Protocol.ToDevice.Database.Plugin -> respondDatabase(message)
             Protocol.ToDevice.Files.Plugin -> respondFiles(message)
             Protocol.ToDevice.SharedPreferences.Plugin -> respondSharedPreferences(message)
+            Protocol.ToDevice.FeatureFlags.Plugin -> respondFeatureFlags(message)
             else -> emptyList()
         }
     } catch (t: Throwable) {
         t.printStackTrace()
         emptyList()
     }
+
+    // region feature flags
+
+    /** `setup_overrides` replaces every override: each provider registers its flags again, with the served value. */
+    private fun respondFeatureFlags(message: FloconOutgoingMessageDataModel): List<MockReply> {
+        if (message.method != Protocol.ToDevice.FeatureFlags.Method.SetupOverrides) return emptyList()
+        val overrides = json.decodeFromString<FeatureFlagOverridesDataModel>(message.body).overrides
+            .associateBy { it.provider to it.name }
+        return featureFlags.values.map { event ->
+            reply(
+                Protocol.FromDevice.FeatureFlags.Plugin,
+                Protocol.FromDevice.FeatureFlags.Method.Register,
+                json.encodeToString(
+                    FeatureFlagsDataModel(
+                        provider = event.provider,
+                        flags = event.flags.map { flag ->
+                            val served = FeatureFlagServedDataModel(state = flag.state, variant = flag.variant, payload = flag.payload)
+                            val override = overrides[event.provider to flag.name]
+                            if (override == null) {
+                                FeatureFlagDataModel(name = flag.name, state = flag.state, variant = flag.variant, payload = flag.payload, served = served)
+                            } else {
+                                FeatureFlagDataModel(
+                                    name = flag.name,
+                                    state = FeatureFlagStateDomainModel.fromVariant(override.variant).name.lowercase(),
+                                    variant = override.variant,
+                                    payload = override.payload,
+                                    served = served,
+                                )
+                            }
+                        },
+                    ),
+                ),
+            )
+        }
+    }
+
+    // endregion
 
     // region database
 

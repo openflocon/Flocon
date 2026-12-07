@@ -49,6 +49,9 @@ val roomModule =
             get<AppDatabase>().featureFlagDao
         }
         single {
+            get<AppDatabase>().featureFlagOverrideDao
+        }
+        single {
             get<AppDatabase>().accessibilityEventDao
         }
         single {
