@@ -20,7 +20,7 @@ Flocon lets you explore the **sandboxed storage** of your app (files, caches, ex
 
 | Platform | Folders shown without registering anything |
 |----------|---------|
-| Android  | Files (`filesDir`), Caches (`cacheDir`), Databases |
+| Android  | Files (`filesDir`), Caches (`cacheDir`), Databases, App container (`dataDir`: the whole private folder, with `no_backup` and `shared_prefs`) |
 | iOS (Kotlin) | Documents, Application Support, Caches, tmp, App container |
 | JVM (Kotlin) | Working directory, Temp, Home |
 | Swift | Documents, Application Support, Caches, tmp, App container |
