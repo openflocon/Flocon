@@ -32,7 +32,7 @@ internal class FilesMcpToolProvider(
             name = "list_file_roots",
             title = "List file roots",
             description = "Lists the root folders announced by the mobile app (id, name, absolute path): " +
-                "the default folders of the platform (ex: files and caches on Android, documents, caches or tmp on iOS) " +
+                "the default folders of the platform (ex: files, caches and the app container on Android, documents, caches or tmp on iOS) " +
                 "and the folders registered by the app. Use an id with list_files. " +
                 "The app must be connected to Flocon, otherwise the last known roots are returned.",
             annotations = readOnlyToolAnnotations,

@@ -32,7 +32,7 @@ When `isConstantPath` / `isConstantParentPath` is `true`, the path is the `id` o
 | `databases`          | databases folder   |                       |                    |
 | `applicationSupport` |                    | Application Support   |                    |
 | `tmp`                |                    | `NSTemporaryDirectory()` |                 |
-| `container`          |                    | `NSHomeDirectory()`   |                    |
+| `container`          | `context.dataDir`  | `NSHomeDirectory()`   |                    |
 | `home`               |                    |                       | `user.home`        |
 
 A registered folder has its absolute path as `id`. `files` and `caches` exist on every platform with a file system,
@@ -76,6 +76,7 @@ Response to `get_roots`. Only the roots that exist as folders are sent. An older
     { "id": "files", "name": "Files", "path": "/data/user/0/com.example.app/files" },
     { "id": "caches", "name": "Caches", "path": "/data/user/0/com.example.app/cache" },
     { "id": "databases", "name": "Databases", "path": "/data/user/0/com.example.app/databases" },
+    { "id": "container", "name": "App container", "path": "/data/user/0/com.example.app" },
     { "id": "/data/user/0/com.example.app/shared_prefs", "name": "Shared preferences", "path": "/data/user/0/com.example.app/shared_prefs" }
   ]
 }

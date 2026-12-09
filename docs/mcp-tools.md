@@ -357,7 +357,7 @@ Browse the app's sandbox. The app must be connected to Flocon, otherwise the las
 
 :material-eye: **Read-only** · **Targets: device / app**
 
-Lists the root folders announced by the app (id, name, absolute path): the platform defaults (files and caches on Android; documents, caches and tmp on iOS) and the folders registered by the app. **Parameters:** none besides targeting.
+Lists the root folders announced by the app (id, name, absolute path): the platform defaults (files, caches and the app container on Android; documents, caches and tmp on iOS) and the folders registered by the app. **Parameters:** none besides targeting.
 
 ### `list_files`
 
