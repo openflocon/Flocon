@@ -10,6 +10,9 @@ data class FeatureFlagRowUiModel(
     val state: FeatureFlagStateUiModel,
     val variant: String,
     val payloadPreview: String?, // single line
+    val isOverridden: Boolean = false,
+    /** false when the app doesn't publish this flag anymore but it still has an override */
+    val isPublished: Boolean = true,
 )
 
 fun previewFeatureFlagRowUiModel(name: String = "new_checkout") = FeatureFlagRowUiModel(
@@ -19,4 +22,5 @@ fun previewFeatureFlagRowUiModel(name: String = "new_checkout") = FeatureFlagRow
     state = FeatureFlagStateUiModel.Custom,
     variant = "treatment",
     payloadPreview = """{"buttonColor":"#FF5722","steps":3}""",
+    isOverridden = true,
 )

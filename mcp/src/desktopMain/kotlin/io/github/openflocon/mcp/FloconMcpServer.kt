@@ -114,7 +114,9 @@ class FloconMcpServer(
             - Analytics events sent by the app: count_analytics_events gives an overview per event name,
               list_analytics_events the events with their properties.
             - Feature flags of the app: list_feature_flags gives the provider, name and variant of each flag,
-              get_feature_flag the full payload.
+              get_feature_flag the full payload, the served value and the override. set_feature_flag_override forces a variant
+              and a raw payload in the app (kept on the device, keep the payload fields you don't change), clear_feature_flag_override
+              resets it: tell the user which overrides you left.
             - Accessibility events of the app (what TalkBack / VoiceOver receive): list_accessibility_events gives the focused
               elements and announcements, get_accessibility_state tells if a screen reader is running (use it when the list is empty),
               clear_accessibility_events resets the list.

@@ -179,7 +179,7 @@ The 401 happened 2 s before the crash, and the stack trace points to CheckoutVie
 
 **Goal:** check that flipping a flag really changes what the app does.
 
-Flocon shows feature flags but does not change them: you flip the flag in your provider (Firebase, Statsig, your own debug menu...), the agent checks the effect.
+Here you flip the flag in your provider (Firebase, Statsig, your own debug menu...) and the agent checks the effect. With the Kotlin SDK on Android and overrides enabled for the provider, the agent can also flip it itself with `set_feature_flag_override`, then reset it with `clear_feature_flag_override` (see [Feature flags](featureflags.md#overrides)).
 
 **Prompt**
 
