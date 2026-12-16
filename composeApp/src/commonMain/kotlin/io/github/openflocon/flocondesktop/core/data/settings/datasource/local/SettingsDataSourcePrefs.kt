@@ -159,6 +159,10 @@ internal class SettingsDataSourcePrefs(
 
     override val startScreen: Flow<String?> = flowSettings.getStringOrNullFlow(START_SCREEN)
 
+    override fun getStartScreen(): String? = settings.getStringOrNull(START_SCREEN)
+
+    override fun getHiddenMenuItems(): Set<String> = settings.getStringOrNull(HIDDEN_MENU_ITEMS).toIdList().toSet()
+
     override suspend fun setStartScreen(screenId: String?) {
         if (screenId == null) {
             settings.remove(START_SCREEN)

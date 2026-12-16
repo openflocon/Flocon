@@ -15,6 +15,10 @@ interface MenuPreferencesRepository {
     // id of the screen displayed when the app starts, null: the default one (the timeline)
     val startScreen: Flow<String?>
 
+    // read once at launch, before the first frame
+    fun getStartScreen(): String?
+    fun getHiddenItems(): Set<String>
+
     suspend fun setStartScreen(screenId: String?)
     suspend fun setPinnedItems(items: List<String>)
     suspend fun setCollapsedSections(sections: Set<String>)

@@ -14,6 +14,10 @@ internal class MenuPreferencesRepositoryImpl(
 
     override val startScreen: Flow<String?> = localSettingsDataSource.startScreen
 
+    override fun getStartScreen(): String? = localSettingsDataSource.getStartScreen()
+
+    override fun getHiddenItems(): Set<String> = localSettingsDataSource.getHiddenMenuItems()
+
     override suspend fun setStartScreen(screenId: String?) {
         localSettingsDataSource.setStartScreen(screenId)
     }

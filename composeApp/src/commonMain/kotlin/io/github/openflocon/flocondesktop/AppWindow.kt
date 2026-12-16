@@ -36,7 +36,6 @@ import io.github.openflocon.flocondesktop.app.ui.settings.toAppScale
 import io.github.openflocon.flocondesktop.common.di.commonModule
 import io.github.openflocon.flocondesktop.core.di.coreModule
 import io.github.openflocon.flocondesktop.features.featuresModule
-import io.github.openflocon.flocondesktop.features.timeline.TimelineRoutes
 import io.github.openflocon.flocondesktop.iossimulator.IosSimulatorRepositoryImpl
 import io.github.openflocon.flocondesktop.mock.mockModule
 import io.github.openflocon.flocondesktop.telemetry.telemetryModule
@@ -82,7 +81,7 @@ fun App(
 //                    scope<MainRoutes.Sub> {
 //                        scoped { MainFloconNavigationState(MainRoutes.Main) }
 //                    }
-                    single { MainFloconNavigationState(TimelineRoutes.Main) }
+                    single { MainFloconNavigationState() }
                     singleOf(::AdbRepositoryImpl) bind AdbRepository::class
                     singleOf(::IosSimulatorRepositoryImpl) bind IosSimulatorRepository::class
                 },
