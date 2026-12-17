@@ -1,6 +1,7 @@
 package io.github.openflocon.domain.menu
 
 import io.github.openflocon.domain.menu.repository.MenuPreferencesRepository
+import io.github.openflocon.domain.menu.usecase.GetStartScreenUseCase
 import io.github.openflocon.domain.menu.usecase.ObserveMenuPreferencesUseCase
 import io.github.openflocon.domain.menu.usecase.SetStartScreenUseCase
 import io.github.openflocon.domain.menu.usecase.ToggleCollapsedMenuSectionUseCase
@@ -19,6 +20,10 @@ class MenuPreferencesUseCasesTest {
         override val collapsedSections = MutableStateFlow<Set<String>>(emptySet())
 
         override val startScreen = MutableStateFlow<String?>(null)
+
+        override fun getStartScreen(): String? = startScreen.value
+
+        override fun getHiddenItems(): Set<String> = hiddenItems.value
 
         override suspend fun setStartScreen(screenId: String?) {
             startScreen.value = screenId
@@ -100,5 +105,20 @@ class MenuPreferencesUseCasesTest {
         assertEquals(setOf("data"), preferences.collapsedSections)
         assertEquals(setOf("Tables"), preferences.hiddenItems)
         assertEquals("Network", preferences.startScreen)
+    }
+
+    @Test
+    fun `the start screen is read at launch`() {
+        repository.startScreen.value = "Network"
+
+        assertEquals("Network", GetStartScreenUseCase(repository)())
+    }
+
+    @Test
+    fun `the start screen is ignored when it is hidden`() {
+        repository.startScreen.value = "Network"
+        repository.hiddenItems.value = setOf("Network")
+
+        assertEquals(null, GetStartScreenUseCase(repository)())
     }
 }

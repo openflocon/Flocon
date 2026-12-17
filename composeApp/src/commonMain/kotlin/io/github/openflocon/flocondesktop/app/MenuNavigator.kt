@@ -1,7 +1,10 @@
 package io.github.openflocon.flocondesktop.app
 
+import io.github.openflocon.domain.menu.usecase.GetStartScreenUseCase
 import io.github.openflocon.domain.screen.usecase.ObserveRequestedDesktopScreenUseCase
 import io.github.openflocon.flocondesktop.app.ui.model.SubScreen
+import io.github.openflocon.flocondesktop.app.ui.model.allSubScreens
+import io.github.openflocon.flocondesktop.app.ui.model.id
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -14,8 +17,14 @@ import kotlinx.coroutines.flow.merge
  * The MCP asks the same way: its request waits until the window is able to apply it.
  */
 class MenuNavigator(
+    getStartScreenUseCase: GetStartScreenUseCase,
     observeRequestedDesktopScreenUseCase: ObserveRequestedDesktopScreenUseCase,
 ) {
+    // the screen the window opens on, read once at launch
+    val startScreen: SubScreen = allSubScreens
+        .firstOrNull { it.id == getStartScreenUseCase() && it != SubScreen.Settings }
+        ?: SubScreen.Timeline
+
     private val featureRequests = MutableSharedFlow<SubScreen>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,

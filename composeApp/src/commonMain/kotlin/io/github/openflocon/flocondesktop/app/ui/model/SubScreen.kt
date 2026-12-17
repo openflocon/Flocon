@@ -36,3 +36,22 @@ val SubScreen.id: String
     get() {
         return javaClass.simpleName
     }
+
+val allSubScreens: List<SubScreen> = listOf(
+    SubScreen.Dashboard,
+    SubScreen.Network,
+    SubScreen.Images,
+    SubScreen.Database,
+    SubScreen.Files,
+    SubScreen.SharedPreferences,
+    SubScreen.Analytics,
+    SubScreen.FeatureFlags,
+    SubScreen.Accessibility,
+    SubScreen.Tables,
+    SubScreen.Settings,
+    SubScreen.Deeplinks,
+    SubScreen.AdbCommander,
+    SubScreen.CrashReporter,
+    SubScreen.Timeline,
+    SubScreen.WebView,
+)
