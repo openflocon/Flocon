@@ -64,6 +64,9 @@ fun FloconDropdownMenu(
     )
 }
 
+/**
+ * @param scrollable false when [content] has its own vertical scroll: nested in the panel's, it gets an infinite height and crashes.
+ */
 @Composable
 fun FloconDropdownMenu(
     expanded: Boolean,
@@ -72,6 +75,7 @@ fun FloconDropdownMenu(
     anchorContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     anchor: DropdownPanelAnchor = DropdownPanelAnchor.BottomStart,
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     com.composeunstyled.DropdownMenu(
@@ -91,7 +95,7 @@ fun FloconDropdownMenu(
             exit = DropdownExitTransition,
             modifier = Modifier
                 .padding(top = FloconTheme.spacing.small)
-                .verticalScroll(rememberScrollState())
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .menuBackground()
         ) {
             content()

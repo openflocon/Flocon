@@ -64,7 +64,8 @@ internal fun FeatureFlagProviderSelector(
                 )
             }
         },
-        modifier = modifier
+        modifier = modifier,
+        scrollable = false
     ) {
         var filterText by remember { mutableStateOf("") }
         DropdownFilterField(
