@@ -28,7 +28,7 @@ fun NetworkExceptionSelector(
     ) {
         possibleExceptions.fastForEach { exception ->
             val (backgroundColor, textColor) = if (exception.classPath == selected) {
-                FloconTheme.colors.ink to FloconTheme.colors.bg100
+                FloconTheme.colors.ink to FloconTheme.colors.floating
             } else {
                 FloconTheme.colors.bg100 to FloconTheme.colors.ink
             }

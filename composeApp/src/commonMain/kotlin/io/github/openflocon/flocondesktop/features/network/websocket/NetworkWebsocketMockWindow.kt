@@ -212,7 +212,7 @@ private fun NetworkWebsocketMockContent(
                     FloconIcon(
                         modifier = Modifier.size(14.dp),
                         imageVector = Icons.Filled.Send,
-                        tint = FloconTheme.colors.bg100,
+                        tint = FloconTheme.colors.floating,
                     )
                 }
             }
