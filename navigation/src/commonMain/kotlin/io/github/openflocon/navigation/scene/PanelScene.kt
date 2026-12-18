@@ -15,7 +15,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.MetadataScope
@@ -230,8 +230,9 @@ data class PanelScene(
                                 .fillMaxHeight()
                                 .width(PANEL_WIDTH)
                                 .floconIsland(islandColor)
-                                // the panel floats over the screen: its empty areas must not click through
-                                .clickable(onClick = {}, indication = null, interactionSource = null)
+                                // the panel floats over the screen: its empty areas must not click through.
+                                // Not `clickable`: it is focusable and takes the focus back from a SelectionContainer inside the panel, so Cmd+C stops copying
+                                .pointerInput(Unit) {}
                                 .mascotPlatform(predicate = { transitionState.currentState.second })
                         ) { target ->
                             panelEntries[target]?.Content()
