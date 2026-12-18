@@ -83,7 +83,7 @@ internal fun AboutScreen(
                 ) {
                     Text(
                         text = "GitHub",
-                        color = FloconTheme.colors.bg000,
+                        color = FloconTheme.colors.floating,
                     )
                 }
                 FlowRow(

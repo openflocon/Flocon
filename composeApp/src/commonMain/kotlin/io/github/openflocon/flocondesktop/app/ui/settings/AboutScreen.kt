@@ -36,7 +36,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             ),
             fundingChipColors = LibraryDefaults.chipColors(
                 containerColor = FloconTheme.colors.ink,
-                contentColor = FloconTheme.colors.bg100
+                contentColor = FloconTheme.colors.floating
             ),
             dialogConfirmButtonColor = FloconTheme.colors.ink
         ),

@@ -485,7 +485,7 @@ private fun StepperItem(
             if (done) {
                 FloconIcon(
                     imageVector = Icons.Outlined.Check,
-                    tint = colors.bg000,
+                    tint = colors.accentInk,
                     modifier = Modifier.size(StepCheckSize),
                 )
             } else {
