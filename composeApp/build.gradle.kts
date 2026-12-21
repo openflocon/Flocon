@@ -46,6 +46,7 @@ kotlin {
 
     sourceSets {
         val desktopMain by getting
+        val desktopTest by getting
 
         commonMain.dependencies {
             // TODO Remove
@@ -106,6 +107,9 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.java)
             implementation(libs.ui.tooling.preview.desktop)
+        }
+        desktopTest.dependencies {
+            implementation(libs.compose.ui.test)
         }
     }
 }
