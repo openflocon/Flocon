@@ -155,7 +155,7 @@ Stuck? See [troubleshooting](https://openflocon.github.io/Flocon/troubleshooting
 
 ## Contributing
 
-Issues and pull requests are welcome on [GitHub](https://github.com/openflocon/Flocon/issues). Thanks to everyone who makes Flocon better: [see all contributors](https://openflocon.github.io/Flocon/contributors).
+Issues and pull requests are welcome on [GitHub](https://github.com/openflocon/Flocon/issues): read [CONTRIBUTING.md](CONTRIBUTING.md) first. Thanks to everyone who makes Flocon better: [see all contributors](https://openflocon.github.io/Flocon/contributors).
 
 ## License
 
