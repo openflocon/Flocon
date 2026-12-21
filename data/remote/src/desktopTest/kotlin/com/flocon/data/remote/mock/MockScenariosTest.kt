@@ -25,6 +25,7 @@ class MockScenariosTest {
                 "doc-crashreporter",
                 "doc-analytics",
                 "doc-featureflags",
+                "featureflag-overrides",
                 "doc-deeplinks",
                 "doc-database",
                 "doc-files",

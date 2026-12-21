@@ -3,8 +3,10 @@ package io.github.openflocon.data.local.featureflags.datasource
 import io.github.openflocon.data.core.featureflags.datasource.FeatureFlagsLocalDataSource
 import io.github.openflocon.data.local.featureflags.dao.FeatureFlagDao
 import io.github.openflocon.data.local.featureflags.models.FeatureFlagEntity
+import io.github.openflocon.data.local.featureflags.models.FeatureFlagServedEntity
 import io.github.openflocon.domain.device.models.DeviceIdAndPackageNameDomainModel
 import io.github.openflocon.domain.featureflags.models.FeatureFlagDomainModel
+import io.github.openflocon.domain.featureflags.models.FeatureFlagServedDomainModel
 import io.github.openflocon.domain.featureflags.models.FeatureFlagStateDomainModel
 import io.github.openflocon.domain.featureflags.models.FeatureFlagsProviderDomainModel
 import kotlinx.coroutines.flow.Flow
@@ -105,14 +107,27 @@ private fun FeatureFlagDomainModel.toEntity(
     variant = variant,
     payload = payload,
     appInstance = deviceIdAndPackageName.appInstance,
+    served = served?.let {
+        FeatureFlagServedEntity(
+            state = it.state.name.lowercase(),
+            variant = it.variant,
+            payload = it.payload,
+        )
+    },
 )
 
 private fun FeatureFlagEntity.toDomain() = FeatureFlagDomainModel(
     provider = provider,
     name = name,
-    state = FeatureFlagStateDomainModel.entries.firstOrNull {
-        variant.lowercase() in it.names
-    } ?: FeatureFlagStateDomainModel.Custom,
+    state = FeatureFlagStateDomainModel.fromVariant(variant),
     variant = variant,
     payload = payload,
+    served = served?.let {
+        FeatureFlagServedDomainModel(
+            state = FeatureFlagStateDomainModel.entries.firstOrNull { state -> state.name.equals(it.state, ignoreCase = true) }
+                ?: FeatureFlagStateDomainModel.Custom,
+            variant = it.variant,
+            payload = it.payload,
+        )
+    },
 )

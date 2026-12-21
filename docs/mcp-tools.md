@@ -5,7 +5,7 @@ description: Every tool of the Flocon MCP server, grouped by area, with what it 
 
 # 🧰 MCP Tools Reference
 
-The Flocon MCP server exposes **58 tools**. This page lists all of them, by area. For the setup of your agent, see [Overview & Setup](mcp.md). For tools chained together on real problems, see the [Cookbook](mcp-cookbook.md).
+The Flocon MCP server exposes **60 tools**. This page lists all of them, by area. For the setup of your agent, see [Overview & Setup](mcp.md). For tools chained together on real problems, see the [Cookbook](mcp-cookbook.md).
 
 Your agent discovers the tools and their parameters by itself (the server describes each one), so you rarely need this page to *use* them. It is useful to know what an agent can and cannot do, and to write precise prompts.
 
@@ -444,7 +444,7 @@ See [Feature flags](featureflags.md).
 
 :material-eye: **Read-only** · **Targets: device / app**
 
-Flags with provider, name, state (on, off or custom), evaluated variant and a payload preview.
+Flags with provider, name, state (on, off or custom), effective variant and a payload preview, plus their `override` and `served` value when they have one. `published: false` marks a flag the app doesn't publish anymore, listed for its override.
 
 | Parameter | Type | Req. | Description |
 |---|---|:---:|---|
@@ -456,15 +456,36 @@ Flags with provider, name, state (on, off or custom), evaluated variant and a pa
 
 :material-eye: **Read-only** · **Targets: device / app**
 
-One flag with its state, variant and full payload.
+One flag with its state, effective variant and full payload, its `served` value (the provider's value before the override, sent by the SDKs that support overrides) and its `override`.
 
 | Parameter | Type | Req. | Description |
 |---|---|:---:|---|
 | `provider` | string | ✅ | Provider of the flag (from `list_feature_flags`). |
 | `name` | string | ✅ | Name of the flag. |
 
-!!! note
-    Agents read flags, they do not change them. To flip a flag, use the Flocon Desktop screen or your provider.
+### `set_feature_flag_override`
+
+:material-pencil: **Side effect: app behavior** · **Targets: device / app**
+
+Forces the variant and the payload of a flag. The app stores the override and applies it, even after a restart with Flocon closed (Kotlin SDK on Android, with `enableOverrides` for the provider). The override replaces both fields: read the flag first and keep what you don't change. Read it again with `get_feature_flag` once the app registered its flags.
+
+| Parameter | Type | Req. | Description |
+|---|---|:---:|---|
+| `provider` | string | ✅ | Provider of the flag. |
+| `name` | string | ✅ | Name of the flag (published by the app, or already overridden). |
+| `variant` | string | ✅ | Variant the app receives. |
+| `payload` | string | | Raw payload, sent as is (a JSON object is passed as its text). Omitted or `null`: no payload. |
+
+### `clear_feature_flag_override`
+
+:material-pencil: **Side effect: app behavior** · **Targets: device / app**
+
+Removes the override: the app goes back to the served value. Succeeds when the flag has no override.
+
+| Parameter | Type | Req. | Description |
+|---|---|:---:|---|
+| `provider` | string | ✅ | Provider of the flag. |
+| `name` | string | ✅ | Name of the flag. |
 
 ---
 
@@ -781,7 +802,7 @@ Tools registered in the server code (`mcp`, one `addTypedTool`, `addTypedToolWit
 | Files (3) | `list_file_roots`, `list_files`, `read_file` |
 | Images (1) | `list_images` |
 | Analytics (3) | `list_analytics_tables`, `list_analytics_events`, `count_analytics_events` |
-| Feature flags (2) | `list_feature_flags`, `get_feature_flag` |
+| Feature flags (4) | `list_feature_flags`, `get_feature_flag`, `set_feature_flag_override`, `clear_feature_flag_override` |
 | Tables (2) | `list_tables`, `list_table_items` |
 | Dashboards (2) | `list_dashboards`, `get_dashboard` |
 | Deeplinks (3) | `list_deeplinks`, `list_deeplink_history`, `open_deeplink` |

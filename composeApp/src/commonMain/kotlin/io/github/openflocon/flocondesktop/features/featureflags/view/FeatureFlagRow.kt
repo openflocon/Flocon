@@ -1,6 +1,8 @@
 package io.github.openflocon.flocondesktop.features.featureflags.view
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import flocondesktop.composeapp.generated.resources.Res
+import flocondesktop.composeapp.generated.resources.feature_flag_overridden
 import flocondesktop.composeapp.generated.resources.feature_flags_column_name
 import flocondesktop.composeapp.generated.resources.feature_flags_column_payload
 import flocondesktop.composeapp.generated.resources.feature_flags_column_variant
@@ -51,16 +54,26 @@ fun FeatureFlagRow(
             variant = model.variant,
             modifier = Modifier.padding(end = 12.dp),
         )
-        Text(
-            text = model.name,
+        Row(
             modifier = Modifier
                 .width(NameWidth)
                 .padding(end = 12.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = FloconTheme.typography.listItem.copy(fontWeight = FontWeight.Medium),
-            color = FloconTheme.colors.ink,
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(FloconTheme.spacing.small),
+        ) {
+            Text(
+                text = model.name,
+                modifier = Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = FloconTheme.typography.listItem.copy(fontWeight = FontWeight.Medium),
+                // a flag the app doesn't publish anymore, only kept for its override
+                color = if (model.isPublished) FloconTheme.colors.ink else FloconTheme.colors.inkMuted,
+            )
+            if (model.isOverridden) {
+                OverrideBadge()
+            }
+        }
         Box(
             modifier = Modifier
                 .width(VariantWidth)
@@ -82,6 +95,19 @@ fun FeatureFlagRow(
             )
         }
     }
+}
+
+@Composable
+private fun OverrideBadge() {
+    Text(
+        text = stringResource(Res.string.feature_flag_overridden),
+        modifier = Modifier
+            .background(FloconTheme.colors.accent.copy(alpha = 0.15f), FloconTheme.shapes.small)
+            .padding(horizontal = FloconTheme.spacing.extraSmall),
+        style = FloconTheme.typography.bodySmall,
+        color = FloconTheme.colors.accent,
+        maxLines = 1,
+    )
 }
 
 @Composable

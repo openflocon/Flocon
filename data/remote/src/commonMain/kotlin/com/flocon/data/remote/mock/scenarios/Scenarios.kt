@@ -60,6 +60,20 @@ internal val docFeatureFlagsScenario = scenario("doc-featureflags", description 
     android("Pixel 8", app = SAMPLE_APP, packageName = SAMPLE_PACKAGE) { sampleFeatureFlags() }
 }
 
+internal val featureFlagOverridesScenario = scenario(
+    "featureflag-overrides",
+    description = "Feature flags of an SDK that supports overrides: set or reset an override and the app registers its flags again with the served value",
+) {
+    android("Pixel 8", app = SAMPLE_APP, packageName = SAMPLE_PACKAGE) {
+        featureFlags("amplitude", at = 5.minutes.ago) {
+            flag("shutter-sound-android", state = "custom", variant = "treatment", payload = """{"volume":0.6}""")
+            flag("new_camera", state = "off", variant = "control")
+            flag("feed_ranking", state = "custom", variant = "v3", payload = """["recency","friends"]""")
+            flag("welcome_message", state = "custom", variant = "text", payload = "Hello!")
+        }
+    }
+}
+
 internal val docDeeplinksScenario = scenario("doc-deeplinks", description = "Deeplinks only: a variable-based link, a link with fields, a plain link, and three shared variables") {
     android("Pixel 8", app = SAMPLE_APP, packageName = SAMPLE_PACKAGE) { sampleDeeplinks() }
 }

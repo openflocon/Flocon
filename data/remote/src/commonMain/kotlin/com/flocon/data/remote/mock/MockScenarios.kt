@@ -19,6 +19,7 @@ import com.flocon.data.remote.mock.scenarios.docTimelineScenario
 import com.flocon.data.remote.mock.scenarios.docWebSocketScenario
 import com.flocon.data.remote.mock.scenarios.docWebViewScenario
 import com.flocon.data.remote.mock.scenarios.emptyScenario
+import com.flocon.data.remote.mock.scenarios.featureFlagOverridesScenario
 import com.flocon.data.remote.mock.scenarios.multiDeviceScenario
 import com.flocon.data.remote.mock.scenarios.stressNetworkScenario
 import com.flocon.data.remote.mock.scenarios.stressTimelineScenario
@@ -37,6 +38,7 @@ object MockScenarios {
             docCrashReporterScenario,
             docAnalyticsScenario,
             docFeatureFlagsScenario,
+            featureFlagOverridesScenario,
             docDeeplinksScenario,
             docDatabaseScenario,
             docFilesScenario,

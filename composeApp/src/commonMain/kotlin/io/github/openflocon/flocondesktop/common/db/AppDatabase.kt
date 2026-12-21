@@ -37,7 +37,9 @@ import io.github.openflocon.data.local.device.datasource.dao.DevicesDao
 import io.github.openflocon.data.local.device.datasource.model.DeviceAppEntity
 import io.github.openflocon.data.local.device.datasource.model.DeviceEntity
 import io.github.openflocon.data.local.featureflags.dao.FeatureFlagDao
+import io.github.openflocon.data.local.featureflags.dao.FeatureFlagOverrideDao
 import io.github.openflocon.data.local.featureflags.models.FeatureFlagEntity
+import io.github.openflocon.data.local.featureflags.models.FeatureFlagOverrideEntity
 import io.github.openflocon.data.local.files.dao.FloconFileDao
 import io.github.openflocon.data.local.files.models.FileEntity
 import io.github.openflocon.data.local.files.models.FileOptionsEntity
@@ -69,7 +71,7 @@ import kotlinx.coroutines.Dispatchers
 import java.io.File
 
 @Database(
-    version = 95,
+    version = 96,
     entities = [
         FloconNetworkCallEntity::class,
         FileEntity::class,
@@ -86,6 +88,7 @@ import java.io.File
         DeeplinkVariableEntity::class,
         AnalyticsItemEntity::class,
         FeatureFlagEntity::class,
+        FeatureFlagOverrideEntity::class,
         AccessibilityEventEntity::class,
         NetworkFilterEntity::class,
         NetworkSettingsEntity::class,
@@ -123,6 +126,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract val deeplinkVariableDao: FloconDeeplinkVariableDao
     abstract val analyticsDao: FloconAnalyticsDao
     abstract val featureFlagDao: FeatureFlagDao
+    abstract val featureFlagOverrideDao: FeatureFlagOverrideDao
     abstract val accessibilityEventDao: AccessibilityEventDao
     abstract val networkFilterDao: NetworkFilterDao
     abstract val networkMocksDao: NetworkMocksDao

@@ -163,7 +163,7 @@ class MockMessageEncoderTest {
         }.single()
 
         assertEquals(Protocol.FromDevice.FeatureFlags.Plugin, message.plugin)
-        val provider = assertNotNull(FeatureFlagsRemoteDataSourceImpl(json).getFeatureFlags(message.toDomain()))
+        val provider = assertNotNull(FeatureFlagsRemoteDataSourceImpl(NoServer, json).getFeatureFlags(message.toDomain()))
         assertEquals("firebase", provider.provider)
         assertEquals(listOf("new_checkout", "dark_mode"), provider.flags.map { it.name })
         assertEquals(FeatureFlagStateDomainModel.On, provider.flags[1].state)

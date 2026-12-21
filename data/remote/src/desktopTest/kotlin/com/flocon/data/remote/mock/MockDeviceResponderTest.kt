@@ -3,6 +3,9 @@ package com.flocon.data.remote.mock
 import com.flocon.data.remote.models.FloconOutgoingMessageDataModel
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,6 +32,10 @@ class MockDeviceResponderTest {
             }
             files {
                 root("files", "Files", "/data/files") { file("a.txt", 10, 1.minutes.ago) }
+            }
+            featureFlags("amplitude") {
+                flag("volume", state = "custom", variant = "treatment", payload = """{"volume":0.6}""")
+                flag("dark_mode", state = "on", variant = "on")
             }
         }
     }.devices.single()
@@ -84,5 +91,26 @@ class MockDeviceResponderTest {
             FloconOutgoingMessageDataModel("files", "list_files", """{"requestId":"r","path":"files","isConstantPath":true,"withFoldersSize":false}"""),
         ).single() as MockReply.Message
         assertTrue(reply.body.contains("/data/files/a.txt"))
+    }
+
+    @Test
+    fun `setup_overrides registers the flags again with the override and the served value`() {
+        val reply = responder().respond(
+            FloconOutgoingMessageDataModel(
+                "feature_flags",
+                "setup_overrides",
+                """{"overrides":[{"provider":"amplitude","name":"volume","variant":"control","payload":"{\"volume\":0.3}"}]}""",
+            ),
+        ).single() as MockReply.Message
+
+        assertEquals("register", reply.method)
+        val flags = Json.parseToJsonElement(reply.body).jsonObject["flags"]!!.jsonArray.map { it.jsonObject }
+        val volume = flags.first { it["name"]!!.jsonPrimitive.content == "volume" }
+        assertEquals("control", volume["variant"]!!.jsonPrimitive.content)
+        assertEquals("off", volume["state"]!!.jsonPrimitive.content)
+        assertEquals("""{"volume":0.3}""", volume["payload"]!!.jsonPrimitive.content)
+        assertEquals("treatment", volume["served"]!!.jsonObject["variant"]!!.jsonPrimitive.content)
+        val darkMode = flags.first { it["name"]!!.jsonPrimitive.content == "dark_mode" }
+        assertEquals("on", darkMode["variant"]!!.jsonPrimitive.content)
     }
 }

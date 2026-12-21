@@ -150,6 +150,14 @@ object Protocol {
 
     object ToDevice {
 
+        object FeatureFlags {
+            const val Plugin = "feature_flags"
+
+            object Method {
+                const val SetupOverrides = "setup_overrides"
+            }
+        }
+
         object Accessibility {
             const val Plugin = "accessibility"
 

@@ -1,6 +1,6 @@
 ---
 title: Feature Flags Viewer
-description: List and search the feature flags evaluated by your app, with their variant and payload.
+description: List and search the feature flags evaluated by your app, with their variant and payload, and override them from Flocon.
 ---
 
 # 🚩 Feature Flags Viewer
@@ -16,15 +16,16 @@ For each flag the desktop shows:
 - **State**: `On`, `Off` or `Custom` (an experiment arm, a value...). The variant is colored with it, and each custom variant gets its own color.
 - **Variant**: the evaluated variant, a free string (for example `control`, `treatment`, `on`).
 - **Payload**: optional, often JSON, displayed formatted in the right panel when you click a flag.
+- **Override**: a badge when the flag has a value forced from Flocon (see [Overrides](#overrides)).
 
 ## Platform support
 
 | | Android | KMP (iOS / JVM / Wasm) | Swift (iOS / macOS) | Flutter |
 |---|:---:|:---:|:---:|:---:|
 | Register flags per provider | ✅ | ✅ | ✅ | ✅ |
-| Change a flag from the desktop | ❌ | ❌ | ❌ | ❌ |
+| Override a flag from the desktop | ✅ | ❌ | ❌ | ❌ |
 
-The viewer is **read only** on every platform: the desktop never sends a value back to the app. To try another variant, change it in your provider (or in your own code) and register the flags again.
+Overrides need the Kotlin SDK on Android, and your app has to apply them (see [Overrides](#overrides)). On the other platforms the viewer is read only: to try another variant, change it in your provider (or in your own code) and register the flags again.
 
 ## Setup
 
@@ -192,6 +193,64 @@ Forward your flags to Flocon each time your provider refreshes them:
     }
     ```
 
+## Overrides
+
+From Flocon Desktop (or an AI agent), you can force the variant and the payload of a flag. The SDK **stores the overrides on the device**, like the network mocks: the app applies them after a restart, even with Flocon Desktop closed. **Reset** goes back to the value served by your provider.
+
+Flocon doesn't evaluate your flags: your app reads the overrides from the SDK and applies them before evaluating its flags. Then it registers its flags as usual, with the effective value, and the value served before the override (`served`).
+
+=== "Kotlin"
+
+    Enable the overrides for your provider when you install the plugin:
+
+    ```kotlin
+    startFlocon(FloconContext(applicationContext)) {
+        install(FloconFeatureFlags) {
+            enableOverrides("amplitude")
+        }
+    }
+    ```
+
+    Observe the overrides of the provider, keyed by flag name, and apply them on top of the served values:
+
+    ```kotlin
+    import io.github.openflocon.flocon.featureflags.featureFlagsPlugin
+    import io.github.openflocon.flocon.featureflags.model.FloconFeatureFlagOverride
+
+    val overrides: Flow<Map<String, FloconFeatureFlagOverride>> = Flocon.featureFlagsPlugin.overrides("amplitude")
+
+    combine(servedFlags, overrides) { served, overrides ->
+        served.map { flag ->
+            val override = overrides[flag.name] ?: return@map flag
+            flag.copy(variant = override.variant, payload = override.payload)
+        }
+    }
+    ```
+
+    When you register the flags of this provider, send the effective value and the served one:
+
+    ```kotlin
+    FloconFeatureFlag(
+        name = "shutter-sound-android",
+        state = FloconFeatureFlagState.Custom,
+        variant = effective.variant,
+        payload = effective.payload,
+        served = FloconFeatureFlagValue(state = FloconFeatureFlagState.Custom, variant = served.variant, payload = served.payload),
+    )
+    ```
+
+    In release builds (`flocon-no-op`), `overrides` emits an empty map.
+
+=== "Swift"
+
+    Not available yet: the flags are read only.
+
+=== "Flutter"
+
+    Not available yet: the flags are read only.
+
+An override replaces **both** the variant and the payload. The payload is sent as a raw string and never rewritten: your app's parser decides what it means. The desktop keeps the overrides per device and app, and shows them even when the app doesn't publish the flag anymore, so you can reset them.
+
 ## In Flocon Desktop
 
 Open **Feature flags** in the sidebar.
@@ -200,18 +259,24 @@ Open **Feature flags** in the sidebar.
 - The **filter** field searches the flags by name, variant or payload content.
 - The variants present in the list are shown at the top as **colored toggles with their number of flags**: click one to show or hide that variant quickly (`on`, `off`, `control`, `treatment`...).
 - Click a flag to see its state, variant and **payload** (formatted when it is JSON) in the right panel, where the payload can be copied.
+- In the right panel, the **Served value** is the value of your provider before the override (when the SDK sends it). The **Override** editor starts from the effective value: change the variant or the raw payload, then **Apply**. **Reset** removes the override.
 
 ![A flag selected with its payload shown formatted in the right panel](assets/screenshots/featureflags-detail.jpg)
 
 ## With AI agents (MCP)
 
 - `list_feature_flags`: the flags registered by the app, with their provider, state and variant. Filter by provider or text.
-- `get_feature_flag`: one flag with its state, variant and full payload.
+- `get_feature_flag`: one flag with its state, variant and full payload, its `served` value and its `override`.
+- `set_feature_flag_override`: forces the variant and the raw payload of a flag.
+- `clear_feature_flag_override`: removes the override (succeeds when there is none).
 
 > "Which feature flags are in a custom variant right now, and what is the payload of `new_checkout`?"
+
+> "Set the volume of `shutter-sound-android` to 0.3 and keep the rest of its payload."
 
 See the [MCP cookbook](mcp-cookbook.md) for full workflows.
 
 ## Limitations
 
-- Read only: the desktop cannot override a flag in the app. See [Platform support](#platform-support).
+- Overrides need the Kotlin SDK on Android and an app that applies them. See [Platform support](#platform-support).
+- An override stays on the device until you reset it or clear the app data.
