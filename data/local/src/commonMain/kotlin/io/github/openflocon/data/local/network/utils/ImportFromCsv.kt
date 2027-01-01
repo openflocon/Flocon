@@ -1,6 +1,7 @@
 package io.github.openflocon.data.local.network.utils
 
-import com.opencsv.CSVReader
+import com.opencsv.CSVParserBuilder
+import com.opencsv.CSVReaderBuilder
 import io.github.openflocon.domain.common.ByteFormatter
 import io.github.openflocon.domain.common.time.formatDuration
 import io.github.openflocon.domain.common.time.formatTimestamp
@@ -12,6 +13,10 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 private const val NUMBER_OF_COLUMNS_CSV_NETWORK = 20
+
+// The export writes backslashes as they are, but the reader takes them for escape characters by default.
+// U+FFFF is never part of a text, so nothing is escaped.
+private const val NO_ESCAPE_CHARACTER = '\uFFFF'
 
 internal fun importNetworkCallsFromCsv(file: File, appInstance: AppInstance): List<FloconNetworkCallDomainModel> {
     val lines = readCsv(file)
@@ -31,7 +36,8 @@ internal fun importNetworkCallsFromCsv(file: File, appInstance: AppInstance): Li
 }
 
 internal fun readCsv(file: File): List<Array<String>> {
-    CSVReader(FileReader(file)).use { reader ->
+    val parser = CSVParserBuilder().withEscapeChar(NO_ESCAPE_CHARACTER).build()
+    CSVReaderBuilder(FileReader(file)).withCSVParser(parser).build().use { reader ->
         return reader.readAll()
     }
 }
